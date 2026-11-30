@@ -3,6 +3,7 @@ package co.edu.unal.sweng1.altanto.presentacion.controlador;
 import co.edu.unal.sweng1.altanto.negocio.excepcion.FacturaNoEncontradaException;
 import co.edu.unal.sweng1.altanto.negocio.excepcion.ReglaDeNegocioException;
 import co.edu.unal.sweng1.altanto.negocio.servicio.FacturaService;
+import co.edu.unal.sweng1.altanto.negocio.servicio.PagoService;
 import co.edu.unal.sweng1.altanto.persistencia.entidad.Factura;
 import co.edu.unal.sweng1.altanto.presentacion.formulario.FacturaForm;
 import jakarta.validation.Valid;
@@ -37,8 +38,11 @@ public class FacturaController {
 
     private final FacturaService service;
 
-    public FacturaController(FacturaService service) {
+    private final PagoService pagoService;
+
+    public FacturaController(FacturaService service, PagoService pagoService) {
         this.service = service;
+        this.pagoService = pagoService;
     }
 
     /** GET /nueva: formulario vacío con el catálogo de proveedores. */
@@ -73,7 +77,7 @@ public class FacturaController {
         }
     }
 
-    /** GET /{id}: resumen de una factura. Si no existe, responde 404. */
+    /** GET /{id}: resumen de una factura, con sus pagos y su saldo. Si no existe, 404. */
     @GetMapping("/{id}")
     public String resumen(@PathVariable Long id, Model model) {
         try {
@@ -81,6 +85,8 @@ public class FacturaController {
         } catch (FacturaNoEncontradaException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
+        model.addAttribute("pagos", pagoService.pagosDeFactura(id));
+        model.addAttribute("saldo", pagoService.saldoPendiente(id));
         return "facturas/resumen";
     }
 }
