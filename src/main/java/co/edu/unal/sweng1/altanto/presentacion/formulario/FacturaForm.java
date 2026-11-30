@@ -1,5 +1,6 @@
 package co.edu.unal.sweng1.altanto.presentacion.formulario;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -34,6 +35,24 @@ public class FacturaForm {
     @Digits(integer = 10, fraction = 2, message = "Máximo 10 enteros y 2 decimales.")
     private BigDecimal valor;
 
+    /** Pago inicial: opcional. Se llenan los dos campos o ninguno. */
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate fechaPago;
+
+    @Positive(message = "El valor debe ser mayor que cero.")
+    @Digits(integer = 10, fraction = 2, message = "Máximo 10 enteros y 2 decimales.")
+    private BigDecimal valorPago;
+
+    /**
+     * Regla que mira dos campos a la vez. {@code @AssertTrue}: el método debe dar
+     * {@code true}; si no, el error queda con el nombre {@code pagoInicialCompleto}.
+     */
+    @AssertTrue(message = "Para registrar un pago inicial digite la fecha y el valor, "
+            + "o deje ambos vacíos.")
+    public boolean isPagoInicialCompleto() {
+        return (fechaPago == null) == (valorPago == null);
+    }
+
     // Getters y setters: Spring los usa para llenar el formulario y Thymeleaf para leerlo.
 
     public Long getProveedorId() {
@@ -66,5 +85,21 @@ public class FacturaForm {
 
     public void setValor(BigDecimal valor) {
         this.valor = valor;
+    }
+
+    public LocalDate getFechaPago() {
+        return fechaPago;
+    }
+
+    public void setFechaPago(LocalDate fechaPago) {
+        this.fechaPago = fechaPago;
+    }
+
+    public BigDecimal getValorPago() {
+        return valorPago;
+    }
+
+    public void setValorPago(BigDecimal valorPago) {
+        this.valorPago = valorPago;
     }
 }

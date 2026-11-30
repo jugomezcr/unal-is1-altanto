@@ -1,5 +1,6 @@
 package co.edu.unal.sweng1.altanto.presentacion.controlador;
 
+import co.edu.unal.sweng1.altanto.negocio.dto.DatosPago;
 import co.edu.unal.sweng1.altanto.negocio.excepcion.FacturaNoEncontradaException;
 import co.edu.unal.sweng1.altanto.negocio.excepcion.ReglaDeNegocioException;
 import co.edu.unal.sweng1.altanto.negocio.servicio.FacturaService;
@@ -24,7 +25,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *
  * <pre>
  *   GET  /facturas/nueva  formulario
- *   POST /facturas        confirma: guarda la factura
+ *   POST /facturas        confirma: guarda la factura y, si se digitó, su pago inicial
  *   GET  /facturas/{id}   resumen de la factura
  * </pre>
  *
@@ -65,10 +66,14 @@ public class FacturaController {
             model.addAttribute("proveedores", service.proveedoresActivos());
             return VISTA_FORMULARIO;
         }
+        // El formulario ya garantizó que vienen los dos datos del pago o ninguno.
+        DatosPago pagoInicial = form.getValorPago() == null
+                ? null : new DatosPago(form.getFechaPago(), form.getValorPago());
         try {
             Factura factura = service.registrar(form.getProveedorId(), form.getNumero(),
-                    form.getFecha(), form.getValor());
-            redirect.addFlashAttribute("mensaje", "Factura registrada.");
+                    form.getFecha(), form.getValor(), pagoInicial);
+            redirect.addFlashAttribute("mensaje", pagoInicial == null
+                    ? "Factura registrada." : "Factura y pago registrados.");
             return "redirect:/facturas/" + factura.getId();
         } catch (ReglaDeNegocioException e) {
             model.addAttribute("error", e.getMessage());

@@ -1,5 +1,6 @@
 package co.edu.unal.sweng1.altanto.negocio.servicio;
 
+import co.edu.unal.sweng1.altanto.negocio.dto.DatosPago;
 import co.edu.unal.sweng1.altanto.negocio.excepcion.FacturaDuplicadaException;
 import co.edu.unal.sweng1.altanto.negocio.excepcion.FacturaNoEncontradaException;
 import co.edu.unal.sweng1.altanto.negocio.excepcion.ReglaDeNegocioException;
@@ -14,7 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Reglas de CU-05-HU-01: registrar la factura de un proveedor.
+ * Reglas de CU-05-HU-01: registrar la factura de un proveedor, sola o junto con su pago
+ * inicial (CU-05, paso 4 del escenario principal).
  *
  * <p>Las reglas se revisan aquí aunque el formulario ya revise el formato: así se cumplen
  * sin importar quién llame al servicio. Cancelar es no llamar a {@code registrar}.</p>
@@ -32,11 +34,15 @@ public class FacturaService {
     private final FacturaRepository facturaRepository;
     private final ProveedorRepository proveedorRepository;
 
-    /** Spring pasa los repositorios al crear el servicio (inyección por constructor). */
+    private final PagoService pagoService;
+
+    /** Spring pasa las dependencias al crear el servicio (inyección por constructor). */
     public FacturaService(FacturaRepository facturaRepository,
-                          ProveedorRepository proveedorRepository) {
+                          ProveedorRepository proveedorRepository,
+                          PagoService pagoService) {
         this.facturaRepository = facturaRepository;
         this.proveedorRepository = proveedorRepository;
+        this.pagoService = pagoService;
     }
 
     /** El catálogo de proveedores que se pueden elegir: los activos, por razón social. */
@@ -52,6 +58,18 @@ public class FacturaService {
      */
     @Transactional
     public Factura registrar(Long proveedorId, String numero, LocalDate fecha, BigDecimal valor) {
+        return registrar(proveedorId, numero, fecha, valor, null);
+    }
+
+    /**
+     * Confirma la factura y, si ya se pagó, su pago inicial; {@code pagoInicial} puede ser
+     * {@code null}. Las dos cosas van en la misma transacción: {@code PagoService} se une a
+     * ella, así que si el pago no cumple una regla tampoco queda la factura. Por eso aquí no
+     * se captura su excepción.
+     */
+    @Transactional
+    public Factura registrar(Long proveedorId, String numero, LocalDate fecha, BigDecimal valor,
+                             DatosPago pagoInicial) {
         Proveedor proveedor = proveedorDelCatalogo(proveedorId);
         String numeroLimpio = limpiarNumero(numero);
         validarValor(valor);
@@ -59,7 +77,12 @@ public class FacturaService {
         if (facturaRepository.existsByProveedorIdAndNumero(proveedor.getId(), numeroLimpio)) {
             throw new FacturaDuplicadaException(numeroLimpio, proveedor.getRazonSocial());
         }
-        return facturaRepository.save(new Factura(proveedor, numeroLimpio, fecha, valor));
+        Factura factura = facturaRepository.save(
+                new Factura(proveedor, numeroLimpio, fecha, valor));
+        if (pagoInicial != null) {
+            pagoService.registrar(factura.getId(), pagoInicial.fecha(), pagoInicial.valor());
+        }
+        return factura;
     }
 
     /** La factura con ese id, o {@link FacturaNoEncontradaException}. */

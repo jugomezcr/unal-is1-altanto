@@ -4,6 +4,7 @@
   Datos del Model: form (FacturaForm), proveedores (lista para el combo) y error (mensaje
   de una regla de negocio). th:field enlaza cada campo con el form: pone name, id y value
   (y conserva lo digitado si hay que volver a pintar).
+  El pago inicial es opcional; su error "ambos o ninguno" llega como pagoInicialCompleto.
   onsubmit desactiva el botón para que un doble clic no envíe dos veces (solo protege en
   el navegador); onpageshow lo reactiva al regresar con el botón Atrás.
 -->
@@ -48,6 +49,25 @@
             </label>
             <small class="error" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></small>
         </p>
+
+        <fieldset>
+            <legend>Pago inicial (opcional)</legend>
+            <p>Si ya pagó, digite la fecha y el valor. Si no, deje ambos vacíos.</p>
+            <small class="error" th:if="${#fields.hasErrors('pagoInicialCompleto')}"
+                   th:errors="*{pagoInicialCompleto}"></small>
+            <p>
+                <label>Fecha del pago
+                    <input type="date" th:field="*{fechaPago}">
+                </label>
+                <small class="error" th:if="${#fields.hasErrors('fechaPago')}" th:errors="*{fechaPago}"></small>
+            </p>
+            <p>
+                <label>Valor del pago ($)
+                    <input type="number" step="0.01" min="0" th:field="*{valorPago}">
+                </label>
+                <small class="error" th:if="${#fields.hasErrors('valorPago')}" th:errors="*{valorPago}"></small>
+            </p>
+        </fieldset>
 
         <button type="submit">Registrar factura</button>
         <a th:href="@{/}">Cancelar</a>
