@@ -69,11 +69,18 @@ public class FacturaService {
                 .orElseThrow(() -> new FacturaNoEncontradaException(id));
     }
 
-    /** El proveedor con ese id, si existe y está activo; si no, error de negocio. */
+    /**
+     * El proveedor con ese id, si existe y está activo; si no, error de negocio.
+     *
+     * <p>Además bloquea su fila hasta que termine el registro. Así, dos registros del mismo
+     * proveedor van uno después del otro, y el segundo ya ve la factura del primero cuando
+     * revisa si el número está repetido. Sin esto, dos envíos a la vez podían pasar la
+     * revisión y dejar la factura guardada dos veces.</p>
+     */
     private Proveedor proveedorDelCatalogo(Long proveedorId) {
-        // findById no acepta null, así que se revisa antes.
+        // Sin id no hay nada que buscar.
         Proveedor proveedor = proveedorId == null
-                ? null : proveedorRepository.findById(proveedorId).orElse(null);
+                ? null : proveedorRepository.findWithLockById(proveedorId).orElse(null);
         if (proveedor == null || !Boolean.TRUE.equals(proveedor.getActivo())) {
             throw new ReglaDeNegocioException("Elija un proveedor del catálogo.");
         }
