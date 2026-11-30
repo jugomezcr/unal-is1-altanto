@@ -22,6 +22,7 @@ CREATE SEQUENCE IF NOT EXISTS detalle_tanda_seq START WITH 100;
 CREATE SEQUENCE IF NOT EXISTS pedido_seq START WITH 100;
 CREATE SEQUENCE IF NOT EXISTS detalle_pedido_seq START WITH 100;
 CREATE SEQUENCE IF NOT EXISTS compra_emergencia_seq START WITH 100;
+CREATE SEQUENCE IF NOT EXISTS factura_seq START WITH 100;
 
 -- 1. TABLA: PROVEEDORES
 -- Entidad: Proveedor
@@ -187,4 +188,17 @@ CREATE TABLE IF NOT EXISTS compras_emergencia (
     CONSTRAINT ck_compra_em_precios CHECK (precio_pagado > 0 AND precio_habitual > 0),
     CONSTRAINT fk_compra_em_articulo FOREIGN KEY (articulo_id)
         REFERENCES articulos (id)
+);
+
+-- 12. TABLA: FACTURAS (CU-05-HU-01)
+-- Entidad: Factura. Una factura de un proveedor, con su número, fecha y valor total.
+-- Las reglas del número y del valor se validan en el servicio, no en la tabla.
+CREATE TABLE IF NOT EXISTS facturas (
+    id BIGINT PRIMARY KEY,
+    proveedor_id BIGINT NOT NULL,
+    numero VARCHAR(40) NOT NULL,
+    fecha DATE NOT NULL,
+    valor NUMERIC(12, 2) NOT NULL,
+    CONSTRAINT fk_factura_proveedor FOREIGN KEY (proveedor_id)
+        REFERENCES proveedores (id)
 );
