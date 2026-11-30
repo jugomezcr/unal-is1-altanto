@@ -23,6 +23,7 @@ CREATE SEQUENCE IF NOT EXISTS pedido_seq START WITH 100;
 CREATE SEQUENCE IF NOT EXISTS detalle_pedido_seq START WITH 100;
 CREATE SEQUENCE IF NOT EXISTS compra_emergencia_seq START WITH 100;
 CREATE SEQUENCE IF NOT EXISTS factura_seq START WITH 100;
+CREATE SEQUENCE IF NOT EXISTS pago_seq START WITH 100;
 
 -- 1. TABLA: PROVEEDORES
 -- Entidad: Proveedor
@@ -201,4 +202,16 @@ CREATE TABLE IF NOT EXISTS facturas (
     valor NUMERIC(12, 2) NOT NULL,
     CONSTRAINT fk_factura_proveedor FOREIGN KEY (proveedor_id)
         REFERENCES proveedores (id)
+);
+
+-- 13. TABLA: PAGOS (CU-05-HU-02)
+-- Entidad: Pago. Un pago sobre una factura; una factura puede tener varios.
+-- Las reglas del valor, la fecha y el saldo se validan en el servicio, no en la tabla.
+CREATE TABLE IF NOT EXISTS pagos (
+    id BIGINT PRIMARY KEY,
+    factura_id BIGINT NOT NULL,
+    fecha DATE NOT NULL,
+    valor NUMERIC(12, 2) NOT NULL,
+    CONSTRAINT fk_pago_factura FOREIGN KEY (factura_id)
+        REFERENCES facturas (id)
 );
