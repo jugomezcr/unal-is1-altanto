@@ -1,0 +1,86 @@
+package co.edu.unal.sweng1.altanto.presentacion.controlador;
+
+import co.edu.unal.sweng1.altanto.negocio.excepcion.FacturaNoEncontradaException;
+import co.edu.unal.sweng1.altanto.negocio.excepcion.ReglaDeNegocioException;
+import co.edu.unal.sweng1.altanto.negocio.servicio.FacturaService;
+import co.edu.unal.sweng1.altanto.persistencia.entidad.Factura;
+import co.edu.unal.sweng1.altanto.presentacion.formulario.FacturaForm;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/**
+ * Pantallas de CU-05-HU-01: registrar la factura de un proveedor.
+ *
+ * <pre>
+ *   GET  /facturas/nueva  formulario
+ *   POST /facturas        confirma: guarda la factura
+ *   GET  /facturas/{id}   resumen de la factura
+ * </pre>
+ *
+ * <p>Cancelar es un enlace al inicio: no envía nada, por eso no se guarda nada.</p>
+ */
+@Controller
+@RequestMapping("/facturas")
+public class FacturaController {
+
+    private static final String VISTA_FORMULARIO = "facturas/nueva";
+
+    private final FacturaService service;
+
+    public FacturaController(FacturaService service) {
+        this.service = service;
+    }
+
+    /** GET /nueva: formulario vacío con el catálogo de proveedores. */
+    @GetMapping("/nueva")
+    public String formulario(Model model) {
+        model.addAttribute("form", new FacturaForm());
+        model.addAttribute("proveedores", service.proveedoresActivos());
+        return VISTA_FORMULARIO;
+    }
+
+    /**
+     * POST: confirma. {@code @Valid} aplica las reglas de formato del formulario; si fallan,
+     * {@code BindingResult} trae los errores. Si sale bien, redirige al resumen (así,
+     * recargar la página no vuelve a enviar el formulario).
+     */
+    @PostMapping
+    public String registrar(@Valid @ModelAttribute("form") FacturaForm form,
+                            BindingResult errores, Model model, RedirectAttributes redirect) {
+        if (errores.hasErrors()) {
+            model.addAttribute("proveedores", service.proveedoresActivos());
+            return VISTA_FORMULARIO;
+        }
+        try {
+            Factura factura = service.registrar(form.getProveedorId(), form.getNumero(),
+                    form.getFecha(), form.getValor());
+            redirect.addFlashAttribute("mensaje", "Factura registrada.");
+            return "redirect:/facturas/" + factura.getId();
+        } catch (ReglaDeNegocioException e) {
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("proveedores", service.proveedoresActivos());
+            return VISTA_FORMULARIO;
+        }
+    }
+
+    /** GET /{id}: resumen de una factura. Si no existe, responde 404. */
+    @GetMapping("/{id}")
+    public String resumen(@PathVariable Long id, Model model) {
+        try {
+            model.addAttribute("factura", service.buscar(id));
+        } catch (FacturaNoEncontradaException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }
+        return "facturas/resumen";
+    }
+}

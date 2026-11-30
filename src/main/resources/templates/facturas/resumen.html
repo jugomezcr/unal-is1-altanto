@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!--
+  CU-05-HU-01: una factura ya registrada. La pinta FacturaController (GET /facturas/{id}).
+  Datos del Model: factura y, tras confirmar, mensaje (flash attribute: vive solo una
+  petición, la de la redirección).
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Factura')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main>
+    <h1 th:text="|Factura ${factura.numero}|">Factura F-100</h1>
+    <p class="ok" th:if="${mensaje}" th:text="${mensaje}">Mensaje</p>
+
+    <table>
+        <tr><th>Proveedor</th><td th:text="${factura.proveedor.razonSocial}">Harinera del Valle S.A.</td></tr>
+        <tr><th>Número</th><td th:text="${factura.numero}">F-100</td></tr>
+        <tr><th>Fecha</th><td th:text="${factura.fecha}">2026-11-29</td></tr>
+        <tr><th>Valor ($)</th><td th:text="${factura.valor}">150000.00</td></tr>
+    </table>
+
+    <p>
+        <a th:href="@{/facturas/nueva}">Registrar otra factura</a> ·
+        <a th:href="@{/}">Volver al inicio</a>
+    </p>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

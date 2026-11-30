@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--
+  CU-05-HU-01: formulario de registro de una factura. Lo pinta FacturaController.
+  Datos del Model: form (FacturaForm), proveedores (lista para el combo) y error (mensaje
+  de una regla de negocio). th:field enlaza cada campo con el form: pone name, id y value
+  (y conserva lo digitado si hay que volver a pintar).
+  onsubmit desactiva el botón para que un doble clic no envíe dos veces (solo protege en
+  el navegador); onpageshow lo reactiva al regresar con el botón Atrás.
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrar factura')}"></head>
+<body onpageshow="document.querySelector('button[type=submit]').disabled = false">
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main>
+    <h1>Registrar factura</h1>
+    <p>Digite los datos de la factura que entregó el proveedor.</p>
+
+    <p class="error" th:if="${error}" th:text="${error}">Error</p>
+
+    <form th:action="@{/facturas}" th:object="${form}" method="post"
+          onsubmit="this.querySelector('button[type=submit]').disabled = true">
+        <p>
+            <label>Proveedor
+                <select th:field="*{proveedorId}">
+                    <option value="">— Elija el proveedor —</option>
+                    <option th:each="p : ${proveedores}" th:value="${p.id}"
+                            th:text="${p.razonSocial}">Proveedor</option>
+                </select>
+            </label>
+            <small class="error" th:if="${#fields.hasErrors('proveedorId')}" th:errors="*{proveedorId}"></small>
+        </p>
+        <p>
+            <label>Número de la factura
+                <input type="text" maxlength="40" th:field="*{numero}">
+            </label>
+            <small class="error" th:if="${#fields.hasErrors('numero')}" th:errors="*{numero}"></small>
+        </p>
+        <p>
+            <label>Fecha de la factura
+                <input type="date" th:field="*{fecha}">
+            </label>
+            <small class="error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></small>
+        </p>
+        <p>
+            <label>Valor total ($)
+                <input type="number" step="0.01" min="0" th:field="*{valor}">
+            </label>
+            <small class="error" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></small>
+        </p>
+
+        <button type="submit">Registrar factura</button>
+        <a th:href="@{/}">Cancelar</a>
+    </form>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
