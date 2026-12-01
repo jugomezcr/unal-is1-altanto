@@ -29,7 +29,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *   GET  /facturas/{id}   resumen de la factura
  * </pre>
  *
- * <p>Cancelar es un enlace al inicio: no envía nada, por eso no se guarda nada.</p>
+ * <p>Cancelar es un enlace al historial: no envía nada, por eso no se guarda nada.</p>
  */
 @Controller
 @RequestMapping("/facturas")

@@ -89,7 +89,7 @@ class FacturaControllerTest {
         long antes = facturaRepository.count();
 
         mockMvc.perform(get("/facturas/nueva"))
-                .andExpect(content().string(containsString("<a href=\"/\">Cancelar</a>")));
+                .andExpect(content().string(containsString("<a href=\"/facturas\">Cancelar</a>")));
         mockMvc.perform(envio(HARINERA, "9".repeat(41), AYER, "1000"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("facturas/nueva"))
