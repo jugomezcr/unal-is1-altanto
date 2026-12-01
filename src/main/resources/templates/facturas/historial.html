@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!--
+  CU-05-HU-02: historial de facturas y pagos por proveedor. Lo pinta
+  HistorialFacturasController (GET /facturas).
+  Datos del Model: proveedores (catálogo para el selector), proveedorId (el elegido o null),
+  proveedor (el elegido, si está en el catálogo) y facturas (lista de FacturaConPagos).
+  Sin proveedor solo se muestra el selector; con proveedor, sus facturas con pagos y saldo.
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Facturas y pagos')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main>
+    <h1>Facturas y pagos</h1>
+    <p>Elija un proveedor para ver sus facturas y los pagos hechos sobre ellas.</p>
+
+    <form method="get" th:action="@{/facturas}">
+        <p>
+            <label>Proveedor
+                <select name="proveedorId">
+                    <option value="">— Elija el proveedor —</option>
+                    <option th:each="p : ${proveedores}" th:value="${p.id}"
+                            th:text="${p.razonSocial}"
+                            th:selected="${proveedorId != null and p.id == proveedorId}">Proveedor</option>
+                </select>
+            </label>
+        </p>
+        <button type="submit">Consultar historial</button>
+        <a th:href="@{/facturas/nueva}">Registrar factura</a>
+    </form>
+
+    <div th:if="${proveedorId != null}">
+        <h2 th:if="${proveedor != null}" th:text="|Historial de ${proveedor.razonSocial}|">Historial</h2>
+        <h2 th:if="${proveedor == null}">Historial del proveedor</h2>
+
+        <p th:if="${#lists.isEmpty(facturas)}">Este proveedor no tiene facturas registradas.</p>
+
+        <table th:unless="${#lists.isEmpty(facturas)}">
+            <tr>
+                <th>Número</th>
+                <th>Fecha</th>
+                <th>Valor ($)</th>
+                <th>Pagos</th>
+                <th>Total pagado ($)</th>
+                <th>Saldo ($)</th>
+                <th></th>
+            </tr>
+            <tr th:each="f : ${facturas}">
+                <td th:text="${f.factura.numero}">F-100</td>
+                <td th:text="${f.factura.fecha}">2026-11-30</td>
+                <td th:text="${f.factura.valor}">150000.00</td>
+                <td>
+                    <span th:if="${#lists.isEmpty(f.pagos)}">Sin pagos</span>
+                    <ul th:unless="${#lists.isEmpty(f.pagos)}">
+                        <li th:each="p : ${f.pagos}" th:text="|${p.fecha}: ${p.valor}|">2026-11-30: 100000.00</li>
+                    </ul>
+                </td>
+                <td th:text="${f.totalPagado}">100000.00</td>
+                <td th:text="${f.saldoPendiente()}">50000.00</td>
+                <td>
+                    <a th:href="@{/facturas/{id}(id=${f.factura.id})}">Ver resumen</a>
+                    <a th:if="${f.saldoPendiente().signum() > 0}"
+                       th:href="@{/facturas/{id}/pagos/nuevo(id=${f.factura.id})}">Registrar pago</a>
+                </td>
+            </tr>
+        </table>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

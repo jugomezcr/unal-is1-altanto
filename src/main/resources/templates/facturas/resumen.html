@@ -37,6 +37,7 @@
 
     <p>
         <a th:href="@{/facturas/nueva}">Registrar otra factura</a> ·
+        <a th:href="@{/facturas(proveedorId=${factura.proveedor.id})}">Ver historial del proveedor</a> ·
         <a th:href="@{/}">Volver al inicio</a>
     </p>
 </main>
