@@ -73,11 +73,16 @@ src/main/java/co/edu/unal/sweng1/altanto/
 │   │   ├── ConciliacionController   CU-01: /conciliacion/...
 │   │   ├── InventarioAlertasController  CU-02: /inventario/alertas
 │   │   ├── ProduccionController     CU-03: /produccion/tandas
-│   │   └── CompraEmergenciaController   CU-04-HU-02: /recepcion-pedidos/emergencia
+│   │   ├── CompraEmergenciaController   CU-04-HU-02: /recepcion-pedidos/emergencia
+│   │   ├── FacturaController        CU-05: registro y consulta de facturas
+│   │   ├── PagoController           CU-05: registro de pagos
+│   │   └── HistorialFacturasController  CU-05: historial de facturas y pagos
 │   └── formulario/                  Objetos que reciben un <form> y sus validaciones de formato
 │       ├── ConciliacionForm
 │       ├── TandaForm                CU-03
-│       └── CompraEmergenciaForm     CU-04-HU-02
+│       ├── CompraEmergenciaForm     CU-04-HU-02
+│       ├── FacturaForm              CU-05
+│       └── PagoForm                 CU-05
 │
 ├── negocio/                         CAPA 2: las reglas (no sabe nada de HTML)
 │   ├── servicio/                    @Service: casos de uso, transacciones, reglas
@@ -85,6 +90,9 @@ src/main/java/co/edu/unal/sweng1/altanto/
 │   │   ├── AlertaInsumosService     CU-02-HU-01
 │   │   ├── TandaProduccionService   CU-03-HU-01 y HU-02
 │   │   ├── CompraEmergenciaService  CU-04-HU-02
+│   │   ├── FacturaService           CU-05: registro de facturas
+│   │   ├── PagoService              CU-05: registro de pagos
+│   │   ├── HistorialFacturasService CU-05: consulta del historial
 │   │   └── FuenteInsumos            interfaz: "de dónde salen los insumos"
 │   ├── calculo/                     Cálculos puros: sin Spring, sin base de datos
 │   │   ├── CalculadoraAlerta        nivel, déficit y cobertura de un insumo
@@ -94,26 +102,32 @@ src/main/java/co/edu/unal/sweng1/altanto/
 │   │   ├── ConteoArticulo           formulario → servicio (CU-01)
 │   │   ├── InsumoGastado            formulario → servicio (CU-03)
 │   │   ├── DatosInsumo              consulta → calculadora (CU-02)
-│   │   └── InsumoPanel, NivelAlerta calculadora → pantalla (CU-02)
+│   │   ├── InsumoPanel, NivelAlerta calculadora → pantalla (CU-02)
+│   │   ├── DatosPago                datos de un pago (CU-05)
+│   │   └── FacturaConPagos          factura con sus pagos (CU-05)
 │   └── excepcion/                   Errores de negocio con nombre propio
 │       ├── ReglaDeNegocioException  la base de todas
 │       ├── ConciliacionDuplicadaException
 │       ├── ConciliacionNoEncontradaException
 │       ├── InsumoInsuficienteException  CU-03: un insumo no alcanza
-│       └── CompraEmergenciaNoEncontradaException  CU-04-HU-02
+│       ├── CompraEmergenciaNoEncontradaException  CU-04-HU-02
+│       ├── FacturaDuplicadaException       CU-05
+│       └── FacturaNoEncontradaException    CU-05
 │
 └── persistencia/                    CAPA 3: la base de datos
     ├── entidad/                     @Entity: una clase = una tabla de schema.sql
     │   ├── Articulo, Proveedor, InsumoConfig
     │   ├── ConciliacionDiaria, DetalleConciliacion, EstadoConciliacion (CU-01)
     │   ├── TandaProduccion, DetalleTandaInsumo (CU-03)
-    │   └── CompraEmergencia (CU-04-HU-02)
+    │   ├── CompraEmergencia (CU-04-HU-02)
+    │   └── Factura, Pago (CU-05)
     └── repositorio/                 Interfaces de consultas (Spring las implementa)
         ├── InsumoRepository         tabla articulos
         ├── ConciliacionRepository, DetalleConciliacionRepository
         ├── InsumoConfigRepository
         ├── TandaProduccionRepository, DetalleTandaInsumoRepository  (CU-03)
         ├── CompraEmergenciaRepository  (CU-04-HU-02)
+        ├── FacturaRepository, PagoRepository  (CU-05)
         └── FuenteInsumosPersistencia   implementación real de FuenteInsumos
 
 src/main/resources/
@@ -123,6 +137,7 @@ src/main/resources/
 └── templates/                       HTML con Thymeleaf, una carpeta por módulo
     ├── fragments/layout.html        cabecera, menú y pie comunes
     ├── conciliacion/  inventario/  produccion/
+    └── facturas/                    CU-05: formularios, resumen e historial
 
 src/test/java/...                    mismas carpetas que src/main: cada prueba junto a lo que prueba
 src/test/resources/application.properties   configuración solo para pruebas (H2 en memoria)
@@ -318,13 +333,15 @@ existe, usa `1`. Es el `os.getenv("X", "1")` de Python.
 | Tabla (`schema.sql`) | Entidad | Repositorio | Lo usa |
 |---|---|---|---|
 | `articulos` | `Articulo` | `InsumoRepository` | CU-01, CU-02, CU-03 |
-| `proveedores` | `Proveedor` | — | (CU-02, próximo sprint) |
+| `proveedores` | `Proveedor` | — | CU-05 |
 | `insumos_config` | `InsumoConfig` | `InsumoConfigRepository` | CU-02 |
 | `conciliaciones_diarias` | `ConciliacionDiaria` | `ConciliacionRepository` | CU-01 |
 | `detalles_conciliacion` | `DetalleConciliacion` | `DetalleConciliacionRepository` | CU-01 |
 | `tandas_produccion` | `TandaProduccion` | `TandaProduccionRepository` | CU-03 |
 | `detalles_tanda_insumo` | `DetalleTandaInsumo` | `DetalleTandaInsumoRepository` | CU-03 |
 | `compras_emergencia` | `CompraEmergencia` | `CompraEmergenciaRepository` | CU-04-HU-02 |
+| `facturas` | `Factura` | `FacturaRepository` | CU-05 |
+| `pagos` | `Pago` | `PagoRepository` | CU-05 |
 | `productos_venta_config`, `alertas_reabastecimiento` | — | — | Todavía no se usan |
 
 **Relaciones.** `@ManyToOne` + `@JoinColumn(name = "articulo_id")` hace que
@@ -358,6 +375,9 @@ servicio lanza ReglaDeNegocioException ("no se puede conciliar una fecha futura"
 - **Validación de formato en la pantalla**: si falla, el formulario muestra un solo aviso arriba.
 - **No encontrado**: `ConciliacionNoEncontradaException` se traduce a HTTP 404 en
   `ConciliacionController.resumen`.
+- **CU-05 (facturas y pagos)**: el registro de una factura y su pago inicial opcional se
+   realiza dentro de una misma transacción. Si el registro del pago inicial falla, también
+   se revierte la creación de la factura, evitando que quede guardada una operación incompleta.
 
 ---
 

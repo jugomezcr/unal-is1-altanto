@@ -50,7 +50,7 @@ ejemplo (insumos, productos, proveedores y una conciliación ya confirmada del 0
 
 Abra en el navegador: **<http://localhost:8080>**
 
-Aparece la página de inicio de Al-Tanto, con un módulo por cada caso de uso del Sprint 1.
+Aparece la página de inicio de Al-Tanto, con los módulos disponibles de los sprints implementados.
 
 ## Paso 4. Probar el CU-01 Conciliar el día (CU-01-HU-01 y CU-01-HU-02)
 
