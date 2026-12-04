@@ -12,29 +12,40 @@
 <main>
     <h1>Confirmar compra de emergencia</h1>
 
-    <table>
+    <!-- Sobrecosto: el dato estrella, destacado en tarjetas -->
+    <div class="sobrecosto">
+        <div class="stat">
+            <span class="etiqueta">Sobrecosto en pesos</span>
+            <span class="valor">$<span th:text="${sobrecosto.pesos}">8000.00</span></span>
+        </div>
+        <div class="stat">
+            <span class="etiqueta">Sobrecosto en porcentaje</span>
+            <span class="valor" th:text="|${sobrecosto.porcentaje} %|">25.00 %</span>
+        </div>
+    </div>
+
+    <table class="clave-valor">
         <tr><th>Artículo</th><td th:text="${articulo.nombre}">Harina</td></tr>
         <tr><th>Cantidad recibida</th>
             <td><th:block th:replace="~{fragments/layout :: cantidadUnidad(${form.cantidadRecibida}, ${articulo.unidadMedida})}">10.0 KILOGRAMO</th:block></td></tr>
-        <tr><th>Precio pagado (por unidad)</th><td th:text="${form.precioPagado}">4000</td></tr>
-        <tr><th>Precio habitual (por unidad)</th><td th:text="${form.precioHabitual}">3200</td></tr>
-        <tr><th>Diferencia en pesos</th>
-            <td><span class="diferencia" th:text="${sobrecosto.pesos}">8000.00</span></td></tr>
-        <tr><th>Diferencia en porcentaje</th>
-            <td><span class="diferencia" th:text="|${sobrecosto.porcentaje} %|">25.00 %</span></td></tr>
+        <tr><th>Precio pagado (por unidad)</th><td>$<span th:text="${form.precioPagado}">4000</span></td></tr>
+        <tr><th>Precio habitual (por unidad)</th><td>$<span th:text="${form.precioHabitual}">3200</span></td></tr>
     </table>
-    <p>Al confirmar, las existencias de <strong th:text="${articulo.nombre}">Harina</strong>
+
+    <p class="nota">Al confirmar, las existencias de <strong th:text="${articulo.nombre}">Harina</strong>
         suben en <th:block th:replace="~{fragments/layout :: cantidad(${form.cantidadRecibida})}">10.0</th:block> y la compra queda marcada
         con este sobrecosto.</p>
 
-    <form th:action="@{/recepcion-pedidos/emergencia}" method="post">
+    <form class="form-plano" th:action="@{/recepcion-pedidos/emergencia}" method="post">
         <input type="hidden" name="articuloId" th:value="${form.articuloId}">
         <input type="hidden" name="cantidadRecibida" th:value="${form.cantidadRecibida}">
         <input type="hidden" name="precioPagado" th:value="${form.precioPagado}">
         <input type="hidden" name="precioHabitual" th:value="${form.precioHabitual}">
-        <button type="submit">Confirmar compra</button>
-        <a th:href="@{/recepcion-pedidos/emergencia}">Corregir</a>
-        <a th:href="@{/}">Cancelar</a>
+        <div class="acciones">
+            <button type="submit">Confirmar compra</button>
+            <a th:href="@{/recepcion-pedidos/emergencia}">Corregir</a>
+            <a th:href="@{/}">Cancelar</a>
+        </div>
     </form>
 </main>
 

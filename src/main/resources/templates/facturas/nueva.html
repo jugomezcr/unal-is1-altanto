@@ -15,62 +15,62 @@
 
 <main>
     <h1>Registrar factura</h1>
-    <p>Digite los datos de la factura que entregó el proveedor.</p>
+    <p class="nota">Digite los datos de la factura que entregó el proveedor.</p>
 
     <p class="error" th:if="${error}" th:text="${error}">Error</p>
 
     <form th:action="@{/facturas}" th:object="${form}" method="post"
           onsubmit="this.querySelector('button[type=submit]').disabled = true">
-        <p>
-            <label>Proveedor
-                <select th:field="*{proveedorId}">
+        <div class="campos-grid">
+            <div class="campo">
+                <label for="proveedorId">Proveedor</label>
+                <select id="proveedorId" th:field="*{proveedorId}">
                     <option value="">— Elija el proveedor —</option>
                     <option th:each="p : ${proveedores}" th:value="${p.id}"
                             th:text="${p.razonSocial}">Proveedor</option>
                 </select>
-            </label>
-            <small class="error" th:if="${#fields.hasErrors('proveedorId')}" th:errors="*{proveedorId}"></small>
-        </p>
-        <p>
-            <label>Número de la factura
-                <input type="text" maxlength="40" th:field="*{numero}">
-            </label>
-            <small class="error" th:if="${#fields.hasErrors('numero')}" th:errors="*{numero}"></small>
-        </p>
-        <p>
-            <label>Fecha de la factura
-                <input type="date" th:field="*{fecha}">
-            </label>
-            <small class="error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></small>
-        </p>
-        <p>
-            <label>Valor total ($)
-                <input type="number" step="0.01" min="0" th:field="*{valor}">
-            </label>
-            <small class="error" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></small>
-        </p>
+                <small class="error" th:if="${#fields.hasErrors('proveedorId')}" th:errors="*{proveedorId}"></small>
+            </div>
+            <div class="campo">
+                <label for="numero">Número de la factura</label>
+                <input id="numero" type="text" maxlength="40" th:field="*{numero}">
+                <small class="error" th:if="${#fields.hasErrors('numero')}" th:errors="*{numero}"></small>
+            </div>
+            <div class="campo">
+                <label for="fecha">Fecha de la factura</label>
+                <input id="fecha" type="date" th:field="*{fecha}">
+                <small class="error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></small>
+            </div>
+            <div class="campo">
+                <label for="valor">Valor total ($)</label>
+                <input id="valor" type="number" step="0.01" min="0" th:field="*{valor}">
+                <small class="error" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></small>
+            </div>
+        </div>
 
         <fieldset>
             <legend>Pago inicial (opcional)</legend>
-            <p>Si ya pagó, digite la fecha y el valor. Si no, deje ambos vacíos.</p>
+            <p><small>Si ya pagó, digite la fecha y el valor. Si no, deje ambos vacíos.</small></p>
             <small class="error" th:if="${#fields.hasErrors('pagoInicialCompleto')}"
                    th:errors="*{pagoInicialCompleto}"></small>
-            <p>
-                <label>Fecha del pago
-                    <input type="date" th:field="*{fechaPago}">
-                </label>
-                <small class="error" th:if="${#fields.hasErrors('fechaPago')}" th:errors="*{fechaPago}"></small>
-            </p>
-            <p>
-                <label>Valor del pago ($)
-                    <input type="number" step="0.01" min="0" th:field="*{valorPago}">
-                </label>
-                <small class="error" th:if="${#fields.hasErrors('valorPago')}" th:errors="*{valorPago}"></small>
-            </p>
+            <div class="campos-grid">
+                <div class="campo">
+                    <label for="fechaPago">Fecha del pago</label>
+                    <input id="fechaPago" type="date" th:field="*{fechaPago}">
+                    <small class="error" th:if="${#fields.hasErrors('fechaPago')}" th:errors="*{fechaPago}"></small>
+                </div>
+                <div class="campo">
+                    <label for="valorPago">Valor del pago ($)</label>
+                    <input id="valorPago" type="number" step="0.01" min="0" th:field="*{valorPago}">
+                    <small class="error" th:if="${#fields.hasErrors('valorPago')}" th:errors="*{valorPago}"></small>
+                </div>
+            </div>
         </fieldset>
 
-        <button type="submit">Registrar factura</button>
-        <a th:href="@{/facturas}">Cancelar</a>
+        <div class="acciones">
+            <button type="submit">Registrar factura</button>
+            <a th:href="@{/facturas}">Cancelar</a>
+        </div>
     </form>
 </main>
 

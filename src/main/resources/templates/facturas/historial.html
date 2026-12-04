@@ -12,22 +12,27 @@
 <div th:replace="~{fragments/layout :: navbar}"></div>
 
 <main>
-    <h1>Facturas y pagos</h1>
-    <p>Elija un proveedor para ver sus facturas y los pagos hechos sobre ellas.</p>
+    <div class="cabecera-pagina">
+        <h1>Facturas y pagos</h1>
+        <a th:href="@{/facturas/nueva}" class="boton-secundario">Registrar factura</a>
+    </div>
+    <p class="nota">Elija un proveedor para ver sus facturas y los pagos hechos sobre ellas.</p>
 
     <form method="get" th:action="@{/facturas}">
-        <p>
-            <label>Proveedor
-                <select name="proveedorId">
+        <div class="campos-grid">
+            <div class="campo">
+                <label for="proveedorId">Proveedor</label>
+                <select id="proveedorId" name="proveedorId">
                     <option value="">— Elija el proveedor —</option>
                     <option th:each="p : ${proveedores}" th:value="${p.id}"
                             th:text="${p.razonSocial}"
                             th:selected="${proveedorId != null and p.id == proveedorId}">Proveedor</option>
                 </select>
-            </label>
-        </p>
-        <button type="submit">Consultar historial</button>
-        <a th:href="@{/facturas/nueva}">Registrar factura</a>
+            </div>
+        </div>
+        <div class="acciones">
+            <button type="submit">Consultar historial</button>
+        </div>
     </form>
 
     <div th:if="${proveedorId != null}">
@@ -40,28 +45,28 @@
             <tr>
                 <th>Número</th>
                 <th>Fecha</th>
-                <th>Valor ($)</th>
+                <th class="col-cantidad">Valor ($)</th>
                 <th>Pagos</th>
-                <th>Total pagado ($)</th>
-                <th>Saldo ($)</th>
+                <th class="col-cantidad">Total pagado ($)</th>
+                <th class="col-cantidad">Saldo ($)</th>
                 <th></th>
             </tr>
             <tr th:each="f : ${facturas}">
                 <td th:text="${f.factura.numero}">F-100</td>
                 <td th:text="${f.factura.fecha}">2026-11-30</td>
-                <td th:text="${f.factura.valor}">150000.00</td>
+                <td class="col-cantidad" th:text="${f.factura.valor}">150000.00</td>
                 <td>
                     <span th:if="${#lists.isEmpty(f.pagos)}">Sin pagos</span>
                     <ul th:unless="${#lists.isEmpty(f.pagos)}">
                         <li th:each="p : ${f.pagos}" th:text="|${p.fecha}: ${p.valor}|">2026-11-30: 100000.00</li>
                     </ul>
                 </td>
-                <td th:text="${f.totalPagado}">100000.00</td>
-                <td th:text="${f.saldoPendiente()}">50000.00</td>
+                <td class="col-cantidad" th:text="${f.totalPagado}">100000.00</td>
+                <td class="col-cantidad" th:text="${f.saldoPendiente()}">50000.00</td>
                 <td>
                     <a th:href="@{/facturas/{id}(id=${f.factura.id})}">Ver resumen</a>
                     <a th:if="${f.saldoPendiente().signum() > 0}"
-                       th:href="@{/facturas/{id}/pagos/nuevo(id=${f.factura.id})}">Registrar pago</a>
+                       th:href="@{/facturas/{id}/pagos/nuevo(id=${f.factura.id})}" class="boton-secundario">Registrar pago</a>
                 </td>
             </tr>
         </table>

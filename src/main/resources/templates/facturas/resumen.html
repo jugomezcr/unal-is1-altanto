@@ -14,7 +14,7 @@
     <h1 th:text="|Factura ${factura.numero}|">Factura F-100</h1>
     <p class="ok" th:if="${mensaje}" th:text="${mensaje}">Mensaje</p>
 
-    <table>
+    <table class="clave-valor">
         <tr><th>Proveedor</th><td th:text="${factura.proveedor.razonSocial}">Harinera del Valle S.A.</td></tr>
         <tr><th>Número</th><td th:text="${factura.numero}">F-100</td></tr>
         <tr><th>Fecha</th><td th:text="${factura.fecha}">2026-11-29</td></tr>
@@ -23,23 +23,22 @@
     </table>
 
     <h2>Pagos</h2>
-    <p th:if="${#lists.isEmpty(pagos)}">Esta factura todavía no tiene pagos.</p>
+    <p class="nota" th:if="${#lists.isEmpty(pagos)}">Esta factura todavía no tiene pagos.</p>
     <table th:unless="${#lists.isEmpty(pagos)}">
-        <tr><th>Fecha</th><th>Valor ($)</th></tr>
+        <tr><th>Fecha</th><th class="col-cantidad">Valor ($)</th></tr>
         <tr th:each="pago : ${pagos}">
             <td th:text="${pago.fecha}">2026-11-30</td>
             <td th:text="${pago.valor}">100000.00</td>
         </tr>
     </table>
-    <p th:if="${saldo.signum() > 0}">
-        <a th:href="@{/facturas/{id}/pagos/nuevo(id=${factura.id})}">Registrar pago</a>
-    </p>
 
-    <p>
-        <a th:href="@{/facturas/nueva}">Registrar otra factura</a> ·
-        <a th:href="@{/facturas(proveedorId=${factura.proveedor.id})}">Ver historial del proveedor</a> ·
+    <div class="acciones">
+        <a th:if="${saldo.signum() > 0}"
+           th:href="@{/facturas/{id}/pagos/nuevo(id=${factura.id})}" class="boton-secundario">Registrar pago</a>
+        <a th:href="@{/facturas/nueva}">Registrar otra factura</a>
+        <a th:href="@{/facturas(proveedorId=${factura.proveedor.id})}">Ver historial del proveedor</a>
         <a th:href="@{/}">Volver al inicio</a>
-    </p>
+    </div>
 </main>
 
 <div th:replace="~{fragments/layout :: footer}"></div>

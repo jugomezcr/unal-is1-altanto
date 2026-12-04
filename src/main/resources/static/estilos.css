@@ -316,7 +316,8 @@ footer {
     margin-left: 0;
 }
 /* Un form que solo envuelve un botón dentro de .acciones no debe verse como tarjeta */
-.acciones form {
+.acciones form,
+form.form-plano {
     background: none;
     border: none;
     box-shadow: none;
@@ -429,6 +430,39 @@ td .badge { margin-left: 0.5rem; }
     color: var(--primario);
     text-decoration: none;
 }
+/* Si un <button> usa la clase secundaria, no debe verse como el primario azul */
+button.boton-secundario {
+    box-shadow: none;
+    font-size: 0.85rem;
+    padding: 0.4rem 0.7rem;
+}
+button.boton-secundario:hover { background: var(--superficie-alta); }
+
+/* Celda de "cantidad recibida": input + botón Igualar en una fila */
+.celda-recibida {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+}
+.celda-recibida input { flex: 1; }
+
+/* Tabla clave-valor: etiqueta a la izquierda, dato a la derecha */
+table.clave-valor th {
+    width: 40%;
+    background: var(--superficie-alta);
+}
+
+/* Tarjeta destacada para el sobrecosto (dato estrella de la compra de emergencia) */
+.sobrecosto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+.sobrecosto .stat {
+    border-left: 3px solid var(--aviso);
+}
+.sobrecosto .valor { color: var(--aviso); }
 
 /* Tarjetas pequeñas de resumen ("stats") para cabeceras de detalle */
 .stats {
