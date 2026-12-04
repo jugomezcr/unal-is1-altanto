@@ -276,6 +276,52 @@ footer {
     font-size: 0.85rem;
 }
 
+/* ---------- Dashboard de inicio (tarjetas de módulos) ---------- */
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+}
+
+.tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    color: var(--texto);
+    transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.tarjeta:hover {
+    text-decoration: none;
+    border-color: var(--primario);
+    transform: translateY(-3px);
+}
+
+.tarjeta-icono {
+    width: 44px;
+    height: 44px;
+    /* Los SVG traen color negro fijo. Este filtro los lleva al azul del acento
+       sobre el fondo oscuro, sin tener que editar los archivos. */
+    filter: brightness(0) saturate(100%) invert(54%) sepia(93%)
+            saturate(1352%) hue-rotate(185deg) brightness(97%) contrast(96%);
+}
+
+.tarjeta-titulo {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--texto);
+}
+
+.tarjeta-desc {
+    font-size: 0.9rem;
+    color: var(--texto-tenue);
+}
+
 /* ---------- Pantallas estrechas: la barra pasa arriba ---------- */
 @media (max-width: 760px) {
     body {
