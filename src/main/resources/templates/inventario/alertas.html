@@ -14,32 +14,41 @@
 <main>
     <h1>Alertas de reabastecimiento</h1>
 
-    <p class="error" th:if="${hayAlertas}">Hay insumos que requieren atención.</p>
-    <p class="ok" th:unless="${hayAlertas}">No hay alertas de reabastecimiento.</p>
+    <p class="nota" th:if="${hayAlertas}">
+        <strong>Hay insumos que requieren atención.</strong> Revise los marcados como
+        <span class="badge badge-critico">CRITICO</span> y
+        <span class="badge badge-alerta">ALERTA</span> y haga el pedido antes de quedarse sin existencia.
+    </p>
+    <p class="ok" th:unless="${hayAlertas}">No hay alertas de reabastecimiento: todos los insumos están en nivel normal.</p>
 
-    <p th:if="${insumos.isEmpty()}">No hay insumos configurados para mostrar.</p>
+    <p class="nota" th:if="${insumos.isEmpty()}">No hay insumos configurados para mostrar.</p>
 
     <table th:unless="${insumos.isEmpty()}">
         <tr>
-            <th>Insumo</th>
-            <th>Existencia</th>
-            <th>Umbral mínimo</th>
-            <th>Consumo promedio diario</th>
-            <th>Déficit</th>
-            <th>Cobertura (días)</th>
+            <th class="col-nombre">Insumo</th>
+            <th class="col-cantidad">Existencia</th>
+            <th class="col-cantidad">Umbral mínimo</th>
+            <th class="col-cantidad">Consumo promedio diario</th>
+            <th class="col-cantidad">Déficit</th>
+            <th class="col-cantidad">Cobertura (días)</th>
             <th>Estado</th>
         </tr>
-        <!-- Fondo rojo si el insumo no está NORMAL. nivel.name() = texto del enum. -->
-        <tr th:each="insumo : ${insumos}" th:classappend="${insumo.nivel.name() != 'NORMAL'} ? 'diferencia'">
-            <td th:text="${insumo.nombre}">Harina</td>
-            <td><th:block th:replace="~{fragments/layout :: cantidadUnidad(${insumo.existencia}, ${insumo.unidad})}">15.0 KILOGRAMO</th:block></td>
-            <td><th:block th:replace="~{fragments/layout :: cantidadUnidad(${insumo.umbral}, ${insumo.unidad})}">25.0 KILOGRAMO</th:block></td>
+        <!-- La fila se tiñe según el nivel; el estado se muestra como badge de color. -->
+        <tr th:each="insumo : ${insumos}"
+            th:classappend="${insumo.nivel.name() == 'CRITICO'} ? 'fila-critico' : (${insumo.nivel.name() == 'ALERTA'} ? 'fila-alerta' : '')">
+            <td class="col-nombre" th:text="${insumo.nombre}">Harina</td>
+            <td class="col-cantidad"><th:block th:replace="~{fragments/layout :: cantidadUnidad(${insumo.existencia}, ${insumo.unidad})}">15.0 KILOGRAMO</th:block></td>
+            <td class="col-cantidad"><th:block th:replace="~{fragments/layout :: cantidadUnidad(${insumo.umbral}, ${insumo.unidad})}">25.0 KILOGRAMO</th:block></td>
             <!-- consumoDiario es null cuando el insumo no tiene consumo configurado -->
-            <td><th:block th:replace="~{fragments/layout :: cantidadPorDia(${insumo.consumoDiario}, ${insumo.unidad})}">35.0 KILOGRAMO/día</th:block></td>
-            <td><th:block th:replace="~{fragments/layout :: cantidadUnidad(${insumo.deficit}, ${insumo.unidad})}">10.0 KILOGRAMO</th:block></td>
+            <td class="col-cantidad"><th:block th:replace="~{fragments/layout :: cantidadPorDia(${insumo.consumoDiario}, ${insumo.unidad})}">35.0 KILOGRAMO/día</th:block></td>
+            <td class="col-cantidad"><th:block th:replace="~{fragments/layout :: cantidadUnidad(${insumo.deficit}, ${insumo.unidad})}">10.0 KILOGRAMO</th:block></td>
             <!-- coberturaDias es null cuando no hay consumo diario configurado -->
-            <td><th:block th:replace="~{fragments/layout :: cantidad(${insumo.coberturaDias})}">0.4</th:block></td>
-            <td th:text="${insumo.nivel}">CRITICO</td>
+            <td class="col-cantidad"><th:block th:replace="~{fragments/layout :: cantidad(${insumo.coberturaDias})}">0.4</th:block></td>
+            <td>
+                <span class="badge"
+                      th:classappend="${insumo.nivel.name() == 'CRITICO'} ? 'badge-critico' : (${insumo.nivel.name() == 'ALERTA'} ? 'badge-alerta' : 'badge-normal')"
+                      th:text="${insumo.nivel}">CRITICO</span>
+            </td>
         </tr>
     </table>
 </main>
