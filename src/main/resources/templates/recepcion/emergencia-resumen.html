@@ -13,25 +13,33 @@
     <h1>Compra de emergencia <span th:text="${compra.id}">1</span></h1>
     <p class="ok" th:if="${mensaje}" th:text="${mensaje}">Mensaje</p>
 
-    <table>
+    <!-- Sobrecosto: el dato estrella, destacado en tarjetas -->
+    <div class="sobrecosto">
+        <div class="stat">
+            <span class="etiqueta">Sobrecosto en pesos</span>
+            <span class="valor">$<span th:text="${compra.sobrecostoPesos}">8000.00</span></span>
+        </div>
+        <div class="stat">
+            <span class="etiqueta">Sobrecosto en porcentaje</span>
+            <span class="valor" th:text="|${compra.sobrecostoPorcentaje} %|">25.00 %</span>
+        </div>
+    </div>
+
+    <table class="clave-valor">
         <tr><th>Fecha</th><td th:text="${compra.fecha}">2026-11-23</td></tr>
         <tr><th>Artículo</th><td th:text="${compra.articulo.nombre}">Harina</td></tr>
         <tr><th>Cantidad recibida</th>
             <td><th:block th:replace="~{fragments/layout :: cantidadUnidad(${compra.cantidadRecibida}, ${compra.articulo.unidadMedida})}">10.0 KILOGRAMO</th:block></td></tr>
-        <tr><th>Precio pagado (por unidad)</th><td th:text="${compra.precioPagado}">4000.00</td></tr>
-        <tr><th>Precio habitual (por unidad)</th><td th:text="${compra.precioHabitual}">3200.00</td></tr>
-        <tr><th>Sobrecosto en pesos</th>
-            <td><span class="diferencia" th:text="${compra.sobrecostoPesos}">8000.00</span></td></tr>
-        <tr><th>Sobrecosto en porcentaje</th>
-            <td><span class="diferencia" th:text="|${compra.sobrecostoPorcentaje} %|">25.00 %</span></td></tr>
+        <tr><th>Precio pagado (por unidad)</th><td>$<span th:text="${compra.precioPagado}">4000.00</span></td></tr>
+        <tr><th>Precio habitual (por unidad)</th><td>$<span th:text="${compra.precioHabitual}">3200.00</span></td></tr>
         <tr><th>Existencia actual del artículo</th>
             <td><th:block th:replace="~{fragments/layout :: cantidad(${compra.articulo.existenciaActual})}">25.0</th:block></td></tr>
     </table>
 
-    <p>
-        <a th:href="@{/recepcion-pedidos/emergencia}">Registrar otra compra de emergencia</a> ·
+    <div class="acciones">
+        <a th:href="@{/recepcion-pedidos/emergencia}" class="boton-secundario">Registrar otra compra</a>
         <a th:href="@{/}">Volver al inicio</a>
-    </p>
+    </div>
 </main>
 
 <div th:replace="~{fragments/layout :: footer}"></div>

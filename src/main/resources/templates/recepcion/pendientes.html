@@ -10,7 +10,7 @@
     <p class="ok" th:if="${mensaje}" th:text="${mensaje}">Pedido recibido</p>
     <p class="error" th:if="${error}" th:text="${error}">Error</p>
 
-    <table>
+    <table th:unless="${pedidos.isEmpty()}">
         <tr>
             <th>Pedido</th>
             <th>Proveedor</th>
@@ -22,11 +22,11 @@
             <td th:text="${pedido.proveedor.razonSocial}">Proveedor</td>
             <td th:text="${pedido.fechaPedido}">2026-11-20</td>
             <td>
-                <a th:href="@{/recepcion-pedidos/{id}(id=${pedido.id})}">Recibir pedido</a>
+                <a th:href="@{/recepcion-pedidos/{id}(id=${pedido.id})}" class="boton-secundario">Recibir pedido</a>
             </td>
         </tr>
     </table>
-    <p th:if="${pedidos.isEmpty()}">No hay pedidos pendientes de recepción.</p>
+    <p class="nota" th:if="${pedidos.isEmpty()}">No hay pedidos pendientes de recepción.</p>
 </main>
 
 <div th:replace="~{fragments/layout :: footer}"></div>
