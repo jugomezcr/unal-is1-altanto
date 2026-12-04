@@ -10,19 +10,49 @@
 
 <main>
     <!-- th:text reemplaza el texto de ejemplo por el valor que puso el controlador -->
-    <h1 th:text="${titulo}">Al-Tanto — Bread Station</h1>
+    <h1 th:text="${titulo}">Al-Tanto</h1>
     <p>
-        Control de inventario: compara lo vendido con lo contado
-     en bodega y nevera, y avisa cuándo pedir cada insumo.
+        Control de inventario para la panadería: compara lo vendido con lo contado,
+        avisa cuándo pedir cada insumo y calcula el cierre del mes.
     </p>
 
-    <h2>Módulos</h2>
-    <ul>
-        <li><a th:href="@{/conciliacion}">Conciliación Diaria</a> (CU-01): digitar lo vendido y lo contado, ver diferencias y confirmar.</li>
-        <li><a th:href="@{/inventario/alertas}">Inventario &amp; Alertas</a> (CU-02): insumos en su umbral mínimo o por debajo.</li>
-        <li><a th:href="@{/produccion/tandas}">Registro de Producción</a> (CU-03): registrar una tanda, descontar los insumos gastados y avisar si alguno no alcanza.</li>
-        <li><a th:href="@{/facturas}">Facturas y pagos</a> (CU-05): registrar la factura de un proveedor con su número, fecha y valor, y consultar sus pagos por proveedor.</li>
-    </ul>
+    <!--
+      Dashboard: una tarjeta por módulo. Cada tarjeta es un enlace (<a>) a su ruta.
+      El ícono es un SVG de /iconos/ (lo recolorea el CSS con un filtro, porque los
+      SVG traen color negro fijo). Los nombres son funcionales, sin el código del CU.
+    -->
+    <nav class="dashboard">
+        <a th:href="@{/conciliacion}" class="tarjeta">
+            <img th:src="@{/iconos/conciliacion.svg}" alt="" class="tarjeta-icono">
+            <span class="tarjeta-titulo">Conciliar el día</span>
+            <span class="tarjeta-desc">Digita lo vendido y lo contado, y revisa las diferencias.</span>
+        </a>
+        <a th:href="@{/inventario/alertas}" class="tarjeta">
+            <img th:src="@{/iconos/alertas.svg}" alt="" class="tarjeta-icono">
+            <span class="tarjeta-titulo">Alertas de insumos</span>
+            <span class="tarjeta-desc">Insumos en su umbral mínimo o por debajo.</span>
+        </a>
+        <a th:href="@{/produccion/tandas}" class="tarjeta">
+            <img th:src="@{/iconos/produccion.svg}" alt="" class="tarjeta-icono">
+            <span class="tarjeta-titulo">Registrar producción</span>
+            <span class="tarjeta-desc">Registra una tanda y descuenta los insumos gastados.</span>
+        </a>
+        <a th:href="@{/recepcion-pedidos/pendientes}" class="tarjeta">
+            <img th:src="@{/iconos/recepcion.svg}" alt="" class="tarjeta-icono">
+            <span class="tarjeta-titulo">Recibir pedidos</span>
+            <span class="tarjeta-desc">Registra las cantidades realmente recibidas de un pedido.</span>
+        </a>
+        <a th:href="@{/recepcion-pedidos/emergencia}" class="tarjeta">
+            <img th:src="@{/iconos/compra-emergencia.svg}" alt="" class="tarjeta-icono">
+            <span class="tarjeta-titulo">Compra de emergencia</span>
+            <span class="tarjeta-desc">Registra una compra urgente y ve su sobrecosto.</span>
+        </a>
+        <a th:href="@{/facturas}" class="tarjeta">
+            <img th:src="@{/iconos/facturas.svg}" alt="" class="tarjeta-icono">
+            <span class="tarjeta-titulo">Facturas y pagos</span>
+            <span class="tarjeta-desc">Registra facturas de proveedores y sus pagos.</span>
+        </a>
+    </nav>
 </main>
 
 <div th:replace="~{fragments/layout :: footer}"></div>

@@ -16,33 +16,43 @@
 
     <p class="ok" th:if="${mensaje}" th:text="${mensaje}">Mensaje</p>
 
-    <p>
-        Producto: <strong th:text="${tanda.articuloProducto.nombre}">Pan Francés</strong>
-        · Harina pesada: <span th:text="${tanda.harinaBaseKg}">25</span> kg
-        · Unidades obtenidas: <span th:text="${tanda.unidadesObtenidas}">120</span>
-    </p>
-    <p>
-        Encargado de producción: <span th:text="${tanda.maestroPanadero}">Leonardo Betancur</span>
-    </p>
-    <p th:if="${tanda.observaciones}">
-        Observaciones: <span th:text="${tanda.observaciones}"></span>
-    </p>
+    <div class="stats">
+        <div class="stat">
+            <span class="etiqueta">Producto horneado</span>
+            <span class="valor" th:text="${tanda.articuloProducto.nombre}">Pan Francés</span>
+        </div>
+        <div class="stat">
+            <span class="etiqueta">Harina pesada</span>
+            <span class="valor"><th:block th:replace="~{fragments/layout :: cantidad(${tanda.harinaBaseKg})}">25.0</th:block> kg</span>
+        </div>
+        <div class="stat">
+            <span class="etiqueta">Unidades obtenidas</span>
+            <span class="valor" th:text="${tanda.unidadesObtenidas}">120</span>
+        </div>
+    </div>
+
+    <table class="clave-valor">
+        <tr><th>Encargado de producción</th><td th:text="${tanda.maestroPanadero}">Leonardo Betancur</td></tr>
+        <tr th:if="${tanda.observaciones}"><th>Observaciones</th><td th:text="${tanda.observaciones}"></td></tr>
+    </table>
 
     <h2>Insumos gastados y descontados</h2>
     <table>
         <tr>
-            <th>Insumo</th>
-            <th>Unidad</th>
-            <th>Cantidad descontada</th>
+            <th class="col-nombre">Insumo</th>
+            <th class="col-cantidad">Cantidad descontada</th>
+            <th class="col-unidad">Unidad</th>
         </tr>
         <tr th:each="d : ${detalles}">
-            <td th:text="${d.insumo.nombre}">Harina de Trigo Especial</td>
-            <td th:text="${d.insumo.unidadMedida}">KILOGRAMO</td>
-            <td th:text="${d.cantidadConsumida}">25</td>
+            <td class="col-nombre" th:text="${d.insumo.nombre}">Harina de Trigo Especial</td>
+            <td class="col-cantidad"><th:block th:replace="~{fragments/layout :: cantidad(${d.cantidadConsumida})}">25.0</th:block></td>
+            <td class="col-unidad"><th:block th:replace="~{fragments/layout :: unidad(${d.insumo.unidadMedida})}">kg</th:block></td>
         </tr>
     </table>
 
-    <p><a th:href="@{/produccion/tandas}">Registrar otra tanda</a></p>
+    <div class="acciones">
+        <a th:href="@{/produccion/tandas}" class="boton-secundario">Registrar otra tanda</a>
+    </div>
 </main>
 
 <div th:replace="~{fragments/layout :: footer}"></div>

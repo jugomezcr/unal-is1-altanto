@@ -13,10 +13,21 @@
 
 <main>
     <h1>Conciliación del <span th:text="${conciliacion.fechaConciliacion}">2026-11-03</span></h1>
-    <p>
-        Ventas del reporte Z: $<span th:text="${conciliacion.totalVentaReporteZ}">0</span>
-        · Estado: <strong th:text="${conciliacion.estado}">BORRADOR</strong>
-    </p>
+
+    <div class="stats">
+        <div class="stat">
+            <span class="etiqueta">Ventas del reporte Z</span>
+            <span class="valor">$<span th:text="${conciliacion.totalVentaReporteZ}">0</span></span>
+        </div>
+        <div class="stat">
+            <span class="etiqueta">Estado</span>
+            <span class="valor">
+                <span class="badge"
+                      th:classappend="${conciliacion.esBorrador()} ? 'badge-borrador' : 'badge-ok'"
+                      th:text="${conciliacion.estado}">BORRADOR</span>
+            </span>
+        </div>
+    </div>
 
     <p class="ok" th:if="${mensaje}" th:text="${mensaje}">Mensaje</p>
     <p class="error" th:if="${error}" th:text="${error}">Error</p>
@@ -33,22 +44,23 @@
         <!-- th:classappend agrega la clase "diferencia" (fondo rojo) si el artículo no cuadra -->
         <tr th:each="d : ${detalles}" th:classappend="${d.tieneDiferencia()} ? 'diferencia'">
             <td th:text="${d.articulo.nombre}">Harina</td>
-            <td th:text="${d.existenciaAnterior}">15</td>
-            <td th:text="${d.cantidadSalida}">0</td>
-            <td th:text="${d.existenciaEsperada}">15</td>
-            <td th:text="${d.cantidadContada}">14</td>
-            <td th:text="${d.diferencia}">-1</td>
+            <td><th:block th:replace="~{fragments/layout :: cantidad(${d.existenciaAnterior})}">15.0</th:block></td>
+            <td><th:block th:replace="~{fragments/layout :: cantidad(${d.cantidadSalida})}">0.0</th:block></td>
+            <td><th:block th:replace="~{fragments/layout :: cantidad(${d.existenciaEsperada})}">15.0</th:block></td>
+            <td><th:block th:replace="~{fragments/layout :: cantidad(${d.cantidadContada})}">14.0</th:block></td>
+            <td><th:block th:replace="~{fragments/layout :: cantidad(${d.diferencia})}">-1.0</th:block></td>
         </tr>
     </table>
-    <p>Diferencia = contado − esperado. Negativa: falta mercancía. Positiva: sobra.</p>
+    <p><small>Diferencia = contado − esperado. Negativa: falta mercancía. Positiva: sobra.</small></p>
 
-    <!-- El botón solo aparece mientras sea borrador -->
-    <form th:if="${conciliacion.esBorrador()}"
-          th:action="@{/conciliacion/{id}/confirmar(id=${conciliacion.id})}" method="post">
-        <button type="submit">Confirmar conciliación</button>
-    </form>
-
-    <p><a th:href="@{/conciliacion/historial}">Ver cierres anteriores</a></p>
+    <div class="acciones">
+        <!-- El botón solo aparece mientras sea borrador -->
+        <form th:if="${conciliacion.esBorrador()}"
+              th:action="@{/conciliacion/{id}/confirmar(id=${conciliacion.id})}" method="post">
+            <button type="submit">Confirmar conciliación</button>
+        </form>
+        <a th:href="@{/conciliacion/historial}">Ver cierres anteriores</a>
+    </div>
 </main>
 
 <div th:replace="~{fragments/layout :: footer}"></div>

@@ -7,43 +7,54 @@
 
 <main>
     <h1>Recibir pedido <span th:text="${pedido.id}">1</span></h1>
-    <p>
-        Proveedor: <strong th:text="${pedido.proveedor.razonSocial}">Proveedor</strong>
-        · Fecha: <span th:text="${pedido.fechaPedido}">2026-11-20</span>
-    </p>
+
+    <div class="stats">
+        <div class="stat">
+            <span class="etiqueta">Proveedor</span>
+            <span class="valor" th:text="${pedido.proveedor.razonSocial}">Proveedor</span>
+        </div>
+        <div class="stat">
+            <span class="etiqueta">Fecha del pedido</span>
+            <span class="valor" th:text="${pedido.fechaPedido}">2026-11-20</span>
+        </div>
+    </div>
 
     <form th:action="@{/recepcion-pedidos/{id}(id=${pedido.id})}"
           th:object="${form}" method="post">
-        <p>Digite lo recibido por cada línea, aunque difiera de lo pedido. Puede registrar cero.</p>
+        <p class="nota">Digite lo recibido por cada línea, aunque difiera de lo pedido. Puede registrar cero.</p>
         <p class="error" th:if="${#fields.hasErrors('*')}">
             Digite una cantidad recibida no negativa para cada línea (máximo 9 enteros y 3 decimales).
         </p>
         <table>
             <tr>
-                <th>Artículo</th>
-                <th>Unidad</th>
-                <th>Cantidad pedida</th>
-                <th>Cantidad recibida</th>
+                <th class="col-nombre">Artículo</th>
+                <th class="col-cantidad">Cantidad pedida</th>
+                <th class="col-cantidad">Cantidad recibida</th>
+                <th class="col-unidad">Unidad</th>
             </tr>
             <tr th:each="detalle, i : ${detalles}">
-                <td th:text="${detalle.articulo.nombre}">Harina</td>
-                <td th:text="${detalle.articulo.unidadMedida}">KILOGRAMO</td>
-                <td th:text="${detalle.cantidadPedida}">30</td>
-                <td>
+                <td class="col-nombre" th:text="${detalle.articulo.nombre}">Harina</td>
+                <td class="col-cantidad"><th:block th:replace="~{fragments/layout :: cantidad(${detalle.cantidadPedida})}">30.0</th:block></td>
+                <td class="col-cantidad">
                     <input type="hidden"
                            th:field="*{lineas[__${i.index}__].detallePedidoId}">
-                    <input type="number" min="0" step="0.001" required
-                           th:field="*{lineas[__${i.index}__].cantidadRecibida}">
-                    <button type="button" data-igualar-cantidad
-                            th:attr="data-cantidad-pedida=${detalle.cantidadPedida}">
-                        Igualar a pedido
-                    </button>
+                    <div class="celda-recibida">
+                        <input type="number" min="0" step="0.001" required
+                               th:field="*{lineas[__${i.index}__].cantidadRecibida}">
+                        <button type="button" class="boton-secundario" data-igualar-cantidad
+                                th:attr="data-cantidad-pedida=${detalle.cantidadPedida}">
+                            Igualar a pedido
+                        </button>
+                    </div>
                 </td>
+                <td class="col-unidad"><th:block th:replace="~{fragments/layout :: unidad(${detalle.articulo.unidadMedida})}">kg</th:block></td>
             </tr>
         </table>
 
-        <button type="submit">Confirmar recepción</button>
-        <a th:href="@{/recepcion-pedidos/pendientes}">Cancelar</a>
+        <div class="acciones">
+            <button type="submit">Confirmar recepción</button>
+            <a th:href="@{/recepcion-pedidos/pendientes}">Cancelar</a>
+        </div>
     </form>
 </main>
 

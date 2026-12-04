@@ -11,24 +11,79 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head(titulo)">
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${titulo} + ' · Al-Tanto'">Al-Tanto</title>
+    <!-- Encode Sans: títulos en 700 (negrilla), cuerpo en 400 (normal) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/estilos.css}">
 </head>
 <body>
 
-<header th:fragment="navbar">
-    <strong>Al-Tanto</strong>
+<!--
+  Barra lateral. Es el mismo fragmento en todas las vistas: se edita solo aquí.
+  Cada enlace lleva data-prefijo: el script marca como "activo" aquel cuyo prefijo
+  coincide con el inicio de la URL actual (se hace en el navegador, sin tocar el
+  backend ni las vistas).
+-->
+<aside th:fragment="navbar" class="sidebar">
+    <a th:href="@{/}" class="brand">Al-Tanto</a>
     <nav>
-        <a th:href="@{/}">Inicio</a>
-        <a th:href="@{/conciliacion}">Conciliación</a>
-        <a th:href="@{/inventario/alertas}">Alertas</a>
-        <a th:href="@{/produccion/tandas}">Producción</a>
-        <a th:href="@{/recepcion-pedidos/pendientes}">Recepción</a>
-        <a th:href="@{/recepcion-pedidos/emergencia}">Compra de emergencia</a>
-        <a th:href="@{/facturas}">Facturas y pagos</a>
-        <a th:href="@{/h2-console}">Base de datos (H2)</a>
+        <a th:href="@{/}" data-prefijo="/">Inicio</a>
+        <a th:href="@{/conciliacion}" data-prefijo="/conciliacion">Conciliación</a>
+        <a th:href="@{/inventario/alertas}" data-prefijo="/inventario">Alertas</a>
+        <a th:href="@{/produccion/tandas}" data-prefijo="/produccion">Producción</a>
+        <a th:href="@{/recepcion-pedidos/pendientes}" data-prefijo="/recepcion-pedidos/pendientes">Recepción</a>
+        <a th:href="@{/recepcion-pedidos/emergencia}" data-prefijo="/recepcion-pedidos/emergencia">Compra de emergencia</a>
+        <a th:href="@{/facturas}" data-prefijo="/facturas">Facturas y pagos</a>
+        <a th:href="@{/h2-console}" class="secundario">Base de datos (H2)</a>
     </nav>
-</header>
+    <script>
+        (function () {
+            var ruta = window.location.pathname;
+            var enlaces = document.querySelectorAll('.sidebar nav a[data-prefijo]');
+            var mejor = null;
+            enlaces.forEach(function (a) {
+                var p = a.getAttribute('data-prefijo');
+                var coincide = p === '/' ? ruta === '/' : ruta.indexOf(p) === 0;
+                // Se queda con el prefijo más largo que coincida (el más específico)
+                if (coincide && (!mejor || p.length > mejor.getAttribute('data-prefijo').length)) {
+                    mejor = a;
+                }
+            });
+            if (mejor) { mejor.classList.add('activo'); }
+        })();
+    </script>
+</aside>
+
+<!--
+  Fragmentos para mostrar cantidades de inventario de forma uniforme: un solo
+  decimal, más fácil de leer que los 3 decimales que guarda la base. La regla de
+  formato vive SOLO aquí; si cambia (p. ej. a 2 decimales), se edita en un lugar.
+  No usar para montos en dinero: esos tienen su propia escala.
+
+    unidad(texto)            -> "kg"  (abrevia la unidad; deja el texto tal cual si no la conoce)
+    cantidad(valor)          -> "25.0"  (o "No disponible" si valor es null)
+    cantidadUnidad(valor, u) -> "25.0 kg"  (o "No disponible" si valor es null)
+    cantidadPorDia(valor, u) -> "25.0 kg/día"  (o "No disponible" si valor es null)
+-->
+<!--
+  Abreviatura de la unidad. El mapeo (KILOGRAMO->kg...) vive SOLO aquí. Si no conoce
+  el texto, lo devuelve tal cual, así nunca "oculta" una unidad nueva. Los fragmentos
+  de cantidad de abajo usan la misma expresión para abreviar.
+-->
+<th:block th:fragment="unidad(texto)"
+          th:text="${texto == 'KILOGRAMO' ? 'kg' : (texto == 'GRAMO' ? 'g' : (texto == 'UNIDAD' ? 'und' : (texto == 'PAQUETE' ? 'paq' : texto)))}">kg</th:block>
+
+<th:block th:fragment="cantidad(valor)"
+          th:text="${valor != null} ? ${#numbers.formatDecimal(valor, 1, 1)} : 'No disponible'">0.0</th:block>
+
+<th:block th:fragment="cantidadUnidad(valor, unidad)"
+          th:text="${valor != null} ? ${#numbers.formatDecimal(valor, 1, 1) + ' ' + (unidad == 'KILOGRAMO' ? 'kg' : (unidad == 'GRAMO' ? 'g' : (unidad == 'UNIDAD' ? 'und' : (unidad == 'PAQUETE' ? 'paq' : unidad))))} : 'No disponible'">0.0 kg</th:block>
+
+<th:block th:fragment="cantidadPorDia(valor, unidad)"
+          th:text="${valor != null} ? ${#numbers.formatDecimal(valor, 1, 1) + ' ' + (unidad == 'KILOGRAMO' ? 'kg' : (unidad == 'GRAMO' ? 'g' : (unidad == 'UNIDAD' ? 'und' : (unidad == 'PAQUETE' ? 'paq' : unidad)))) + '/día'} : 'No disponible'">0.0 kg/día</th:block>
 
 <footer th:fragment="footer">
     Ingeniería de Software I · Equipo Hefesto (Grupo 4) · UNAL 2026-II
