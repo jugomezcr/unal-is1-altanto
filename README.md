@@ -12,6 +12,8 @@
 
 Ingeniería de Software I · SIA 2016701 · Grupo 4 · 2026-II · Universidad Nacional de Colombia
 
+<img src="docs/dashboard.jpg" alt="Pantalla de inicio de Al-Tanto" width="800">
+
 </div>
 
 Al-Tanto es una aplicación web para el dueño de una panadería de barrio que hoy controla sus
