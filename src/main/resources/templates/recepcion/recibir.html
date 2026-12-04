@@ -27,8 +27,8 @@
             </tr>
             <tr th:each="detalle, i : ${detalles}">
                 <td th:text="${detalle.articulo.nombre}">Harina</td>
-                <td th:text="${detalle.articulo.unidadMedida}">KILOGRAMO</td>
-                <td th:text="${detalle.cantidadPedida}">30</td>
+                <td><th:block th:replace="~{fragments/layout :: unidad(${detalle.articulo.unidadMedida})}">kg</th:block></td>
+                <td><th:block th:replace="~{fragments/layout :: cantidad(${detalle.cantidadPedida})}">30.0</th:block></td>
                 <td>
                     <input type="hidden"
                            th:field="*{lineas[__${i.index}__].detallePedidoId}">

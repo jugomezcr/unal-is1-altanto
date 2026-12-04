@@ -15,7 +15,7 @@
     <table>
         <tr><th>Artículo</th><td th:text="${articulo.nombre}">Harina</td></tr>
         <tr><th>Cantidad recibida</th>
-            <td><span th:text="${form.cantidadRecibida}">10</span> <span th:text="${articulo.unidadMedida}">KILOGRAMO</span></td></tr>
+            <td><th:block th:replace="~{fragments/layout :: cantidadUnidad(${form.cantidadRecibida}, ${articulo.unidadMedida})}">10.0 KILOGRAMO</th:block></td></tr>
         <tr><th>Precio pagado (por unidad)</th><td th:text="${form.precioPagado}">4000</td></tr>
         <tr><th>Precio habitual (por unidad)</th><td th:text="${form.precioHabitual}">3200</td></tr>
         <tr><th>Diferencia en pesos</th>
@@ -24,7 +24,7 @@
             <td><span class="diferencia" th:text="|${sobrecosto.porcentaje} %|">25.00 %</span></td></tr>
     </table>
     <p>Al confirmar, las existencias de <strong th:text="${articulo.nombre}">Harina</strong>
-        suben en <span th:text="${form.cantidadRecibida}">10</span> y la compra queda marcada
+        suben en <th:block th:replace="~{fragments/layout :: cantidad(${form.cantidadRecibida})}">10.0</th:block> y la compra queda marcada
         con este sobrecosto.</p>
 
     <form th:action="@{/recepcion-pedidos/emergencia}" method="post">
