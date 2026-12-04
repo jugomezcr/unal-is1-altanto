@@ -17,7 +17,7 @@
         <tr><th>Fecha</th><td th:text="${compra.fecha}">2026-11-23</td></tr>
         <tr><th>Artículo</th><td th:text="${compra.articulo.nombre}">Harina</td></tr>
         <tr><th>Cantidad recibida</th>
-            <td><span th:text="${compra.cantidadRecibida}">10</span> <span th:text="${compra.articulo.unidadMedida}">KILOGRAMO</span></td></tr>
+            <td><th:block th:replace="~{fragments/layout :: cantidadUnidad(${compra.cantidadRecibida}, ${compra.articulo.unidadMedida})}">10.0 KILOGRAMO</th:block></td></tr>
         <tr><th>Precio pagado (por unidad)</th><td th:text="${compra.precioPagado}">4000.00</td></tr>
         <tr><th>Precio habitual (por unidad)</th><td th:text="${compra.precioHabitual}">3200.00</td></tr>
         <tr><th>Sobrecosto en pesos</th>
@@ -25,7 +25,7 @@
         <tr><th>Sobrecosto en porcentaje</th>
             <td><span class="diferencia" th:text="|${compra.sobrecostoPorcentaje} %|">25.00 %</span></td></tr>
         <tr><th>Existencia actual del artículo</th>
-            <td th:text="${compra.articulo.existenciaActual}">25.000</td></tr>
+            <td><th:block th:replace="~{fragments/layout :: cantidad(${compra.articulo.existenciaActual})}">25.0</th:block></td></tr>
     </table>
 
     <p>

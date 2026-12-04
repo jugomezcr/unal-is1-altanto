@@ -32,13 +32,13 @@
         <!-- Fondo rojo si el insumo no está NORMAL. nivel.name() = texto del enum. -->
         <tr th:each="insumo : ${insumos}" th:classappend="${insumo.nivel.name() != 'NORMAL'} ? 'diferencia'">
             <td th:text="${insumo.nombre}">Harina</td>
-            <td th:text="${insumo.existencia + ' ' + insumo.unidad}">15 KILOGRAMO</td>
-            <td th:text="${insumo.umbral + ' ' + insumo.unidad}">25 KILOGRAMO</td>
+            <td><th:block th:replace="~{fragments/layout :: cantidadUnidad(${insumo.existencia}, ${insumo.unidad})}">15.0 KILOGRAMO</th:block></td>
+            <td><th:block th:replace="~{fragments/layout :: cantidadUnidad(${insumo.umbral}, ${insumo.unidad})}">25.0 KILOGRAMO</th:block></td>
             <!-- consumoDiario es null cuando el insumo no tiene consumo configurado -->
-            <td th:text="${insumo.consumoDiario != null} ? ${insumo.consumoDiario + ' ' + insumo.unidad + '/día'} : 'No disponible'">35 KILOGRAMO/día</td>
-            <td th:text="${insumo.deficit + ' ' + insumo.unidad}">10 KILOGRAMO</td>
+            <td><th:block th:replace="~{fragments/layout :: cantidadPorDia(${insumo.consumoDiario}, ${insumo.unidad})}">35.0 KILOGRAMO/día</th:block></td>
+            <td><th:block th:replace="~{fragments/layout :: cantidadUnidad(${insumo.deficit}, ${insumo.unidad})}">10.0 KILOGRAMO</th:block></td>
             <!-- coberturaDias es null cuando no hay consumo diario configurado -->
-            <td th:text="${insumo.coberturaDias != null} ? ${insumo.coberturaDias} : 'No disponible'">0.43</td>
+            <td><th:block th:replace="~{fragments/layout :: cantidad(${insumo.coberturaDias})}">0.4</th:block></td>
             <td th:text="${insumo.nivel}">CRITICO</td>
         </tr>
     </table>

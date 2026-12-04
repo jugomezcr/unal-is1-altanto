@@ -33,11 +33,11 @@
         <!-- th:classappend agrega la clase "diferencia" (fondo rojo) si el artículo no cuadra -->
         <tr th:each="d : ${detalles}" th:classappend="${d.tieneDiferencia()} ? 'diferencia'">
             <td th:text="${d.articulo.nombre}">Harina</td>
-            <td th:text="${d.existenciaAnterior}">15</td>
-            <td th:text="${d.cantidadSalida}">0</td>
-            <td th:text="${d.existenciaEsperada}">15</td>
-            <td th:text="${d.cantidadContada}">14</td>
-            <td th:text="${d.diferencia}">-1</td>
+            <td><th:block th:replace="~{fragments/layout :: cantidad(${d.existenciaAnterior})}">15.0</th:block></td>
+            <td><th:block th:replace="~{fragments/layout :: cantidad(${d.cantidadSalida})}">0.0</th:block></td>
+            <td><th:block th:replace="~{fragments/layout :: cantidad(${d.existenciaEsperada})}">15.0</th:block></td>
+            <td><th:block th:replace="~{fragments/layout :: cantidad(${d.cantidadContada})}">14.0</th:block></td>
+            <td><th:block th:replace="~{fragments/layout :: cantidad(${d.diferencia})}">-1.0</th:block></td>
         </tr>
     </table>
     <p>Diferencia = contado − esperado. Negativa: falta mercancía. Positiva: sobra.</p>

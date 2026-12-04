@@ -57,6 +57,34 @@
     </script>
 </aside>
 
+<!--
+  Fragmentos para mostrar cantidades de inventario de forma uniforme: un solo
+  decimal, más fácil de leer que los 3 decimales que guarda la base. La regla de
+  formato vive SOLO aquí; si cambia (p. ej. a 2 decimales), se edita en un lugar.
+  No usar para montos en dinero: esos tienen su propia escala.
+
+    unidad(texto)            -> "kg"  (abrevia la unidad; deja el texto tal cual si no la conoce)
+    cantidad(valor)          -> "25.0"  (o "No disponible" si valor es null)
+    cantidadUnidad(valor, u) -> "25.0 kg"  (o "No disponible" si valor es null)
+    cantidadPorDia(valor, u) -> "25.0 kg/día"  (o "No disponible" si valor es null)
+-->
+<!--
+  Abreviatura de la unidad. El mapeo (KILOGRAMO->kg...) vive SOLO aquí. Si no conoce
+  el texto, lo devuelve tal cual, así nunca "oculta" una unidad nueva. Los fragmentos
+  de cantidad de abajo usan la misma expresión para abreviar.
+-->
+<th:block th:fragment="unidad(texto)"
+          th:text="${texto == 'KILOGRAMO' ? 'kg' : (texto == 'GRAMO' ? 'g' : (texto == 'UNIDAD' ? 'und' : (texto == 'PAQUETE' ? 'paq' : texto)))}">kg</th:block>
+
+<th:block th:fragment="cantidad(valor)"
+          th:text="${valor != null} ? ${#numbers.formatDecimal(valor, 1, 1)} : 'No disponible'">0.0</th:block>
+
+<th:block th:fragment="cantidadUnidad(valor, unidad)"
+          th:text="${valor != null} ? ${#numbers.formatDecimal(valor, 1, 1) + ' ' + (unidad == 'KILOGRAMO' ? 'kg' : (unidad == 'GRAMO' ? 'g' : (unidad == 'UNIDAD' ? 'und' : (unidad == 'PAQUETE' ? 'paq' : unidad))))} : 'No disponible'">0.0 kg</th:block>
+
+<th:block th:fragment="cantidadPorDia(valor, unidad)"
+          th:text="${valor != null} ? ${#numbers.formatDecimal(valor, 1, 1) + ' ' + (unidad == 'KILOGRAMO' ? 'kg' : (unidad == 'GRAMO' ? 'g' : (unidad == 'UNIDAD' ? 'und' : (unidad == 'PAQUETE' ? 'paq' : unidad)))) + '/día'} : 'No disponible'">0.0 kg/día</th:block>
+
 <footer th:fragment="footer">
     Ingeniería de Software I · Equipo Hefesto (Grupo 4) · UNAL 2026-II
 </footer>

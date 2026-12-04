@@ -23,7 +23,7 @@
                 <select th:field="*{articuloId}">
                     <option value="">— Elija el artículo —</option>
                     <option th:each="a : ${articulos}" th:value="${a.id}"
-                            th:text="|${a.nombre} (${a.unidadMedida})|">Harina</option>
+                            th:text="${a.nombre + ' (' + (a.unidadMedida == 'KILOGRAMO' ? 'kg' : (a.unidadMedida == 'GRAMO' ? 'g' : (a.unidadMedida == 'UNIDAD' ? 'und' : (a.unidadMedida == 'PAQUETE' ? 'paq' : a.unidadMedida)))) + ')'}">Harina</option>
                 </select>
             </label>
             <small class="error" th:if="${#fields.hasErrors('articuloId')}" th:errors="*{articuloId}"></small>
