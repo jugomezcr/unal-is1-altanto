@@ -27,6 +27,8 @@
     --exito-tenue: rgba(76, 175, 80, 0.14);
     --error: #ef5350;
     --error-tenue: rgba(239, 83, 80, 0.14);
+    --aviso: #ffb74d;
+    --aviso-tenue: rgba(255, 183, 77, 0.16);
 
     --radio: 6px;
     --sombra: 0 2px 10px rgba(0, 0, 0, 0.35);
@@ -276,6 +278,184 @@ footer {
     font-size: 0.85rem;
 }
 
+/* ---------- Formularios en rejilla (campo + label apilados) ---------- */
+.campos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem 1.5rem;
+    margin: 1rem 0;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.campo label {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+}
+.campo input, .campo select {
+    width: 100%;
+}
+.campo small {
+    color: var(--texto-tenue);
+    font-size: 0.8rem;
+    line-height: 1.35;
+}
+
+/* Barra de acciones al pie de un formulario */
+.acciones {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+.acciones a {
+    color: var(--texto-tenue);
+    margin-left: 0;
+}
+/* Un form que solo envuelve un botón dentro de .acciones no debe verse como tarjeta */
+.acciones form {
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Columnas de una tabla de insumos: cantidad editable y, a su lado, la unidad angosta */
+.col-cantidad { width: 180px; }
+td.col-cantidad input { width: 100%; }
+.col-unidad { width: 90px; }
+
+/* Etiqueta de estado (badge): color según el estado del registro */
+.badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.badge-ok {
+    color: var(--exito);
+    background: var(--exito-tenue);
+}
+.badge-borrador {
+    color: var(--texto-tenue);
+    background: var(--superficie-alta);
+}
+/* Tipo de artículo en la conciliación */
+.badge-vende {
+    color: var(--primario);
+    background: var(--primario-tenue);
+}
+.badge-insumo {
+    color: var(--texto-tenue);
+    background: var(--superficie-alta);
+}
+
+/* Niveles de alerta de insumos: badge de estado */
+.badge-critico {
+    color: var(--error);
+    background: var(--error-tenue);
+}
+.badge-alerta {
+    color: var(--aviso);
+    background: var(--aviso-tenue);
+}
+.badge-normal {
+    color: var(--exito);
+    background: var(--exito-tenue);
+}
+
+/* Primera columna ancha: para nombres largos de insumo/artículo */
+.col-nombre { width: 40%; min-width: 220px; }
+
+/* Resaltado de la fila completa según el nivel (franja de color a la izquierda) */
+tr.fila-critico td { background: var(--error-tenue) !important; }
+tr.fila-critico td:first-child { box-shadow: inset 3px 0 0 var(--error); }
+tr.fila-alerta td { background: var(--aviso-tenue) !important; }
+tr.fila-alerta td:first-child { box-shadow: inset 3px 0 0 var(--aviso); }
+
+/* Nota explicativa (ayuda contextual sobre un bloque) */
+.nota {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-left: 3px solid var(--primario);
+    border-radius: var(--radio);
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+    color: var(--texto-tenue);
+    font-size: 0.9rem;
+}
+.nota strong { color: var(--texto); }
+
+/* Celda de un dato que no aplica (p. ej. "vendido" en un insumo) */
+.no-aplica {
+    color: var(--texto-tenue);
+    display: block;
+    text-align: center;
+}
+
+/* Badge junto al nombre de un artículo: separado del texto */
+td .badge { margin-left: 0.5rem; }
+
+/* Cabecera de página: título a la izquierda, acción a la derecha */
+.cabecera-pagina {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+.cabecera-pagina h1 { margin: 0; }
+
+/* Botón secundario: aspecto de botón, en tono neutro (acción de apoyo) */
+.boton-secundario {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background: var(--superficie-alta);
+    color: var(--texto);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+.boton-secundario:hover {
+    border-color: var(--primario);
+    color: var(--primario);
+    text-decoration: none;
+}
+
+/* Tarjetas pequeñas de resumen ("stats") para cabeceras de detalle */
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+.stat {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 0.75rem 1.1rem;
+    min-width: 160px;
+}
+.stat .etiqueta {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--texto-tenue);
+}
+.stat .valor {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-top: 0.15rem;
+}
+
 /* ---------- Dashboard de inicio (tarjetas de módulos) ---------- */
 .dashboard {
     display: grid;
@@ -341,4 +521,5 @@ footer {
     .sidebar nav a { border-left: none; border-bottom: 3px solid transparent; }
     .sidebar nav a.activo { border-left: none; border-bottom-color: var(--primario); }
     main, footer { grid-column: 1; padding: 1.25rem; }
+    .campos-grid { grid-template-columns: 1fr; }
 }

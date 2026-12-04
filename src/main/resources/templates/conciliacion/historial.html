@@ -16,14 +16,18 @@
     <table>
         <tr>
             <th>Fecha</th>
-            <th>Ventas reporte Z</th>
+            <th class="col-cantidad">Ventas reporte Z</th>
             <th>Estado</th>
             <th></th>
         </tr>
         <tr th:each="c : ${cierres}">
             <td th:text="${c.fechaConciliacion}">2026-11-01</td>
-            <td th:text="${c.totalVentaReporteZ}">345000.00</td>
-            <td th:text="${c.estado}">CONFIRMADA</td>
+            <td class="col-cantidad" th:text="${c.totalVentaReporteZ}">345000.00</td>
+            <td>
+                <span class="badge"
+                      th:classappend="${c.esBorrador()} ? 'badge-borrador' : 'badge-ok'"
+                      th:text="${c.estado}">CONFIRMADA</span>
+            </td>
             <!-- @{/conciliacion/{id}(id=...)} arma la URL /conciliacion/5 -->
             <td><a th:href="@{/conciliacion/{id}(id=${c.id})}">Ver diferencias</a></td>
         </tr>
