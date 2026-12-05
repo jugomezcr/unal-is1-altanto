@@ -116,3 +116,11 @@ SELECT * FROM (VALUES
 (2, 1, 1, 20.000, CAST(NULL AS NUMERIC(12, 3)))
 ) AS v (id, pedido_id, articulo_id, cantidad_pedida, cantidad_recibida)
 WHERE NOT EXISTS (SELECT 1 FROM detalles_pedido);
+
+-- 11. CIERRES_MENSUALES (CU-06-HU-02)
+-- Mes de octubre 2026 ya cerrado como ejemplo de historial; noviembre 2026 queda abierto para probar el cálculo.
+INSERT INTO cierres_mensuales (id, anio, mes, total_ventas, total_pagos, resultado, fecha_registro)
+SELECT * FROM (VALUES
+(1, 2026, 10, 9850000.00, 6120000.00, 3730000.00, CURRENT_TIMESTAMP)
+) AS v (id, anio, mes, total_ventas, total_pagos, resultado, fecha_registro)
+WHERE NOT EXISTS (SELECT 1 FROM cierres_mensuales);

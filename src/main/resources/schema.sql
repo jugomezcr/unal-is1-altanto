@@ -24,6 +24,7 @@ CREATE SEQUENCE IF NOT EXISTS detalle_pedido_seq START WITH 100;
 CREATE SEQUENCE IF NOT EXISTS compra_emergencia_seq START WITH 100;
 CREATE SEQUENCE IF NOT EXISTS factura_seq START WITH 100;
 CREATE SEQUENCE IF NOT EXISTS pago_seq START WITH 100;
+CREATE SEQUENCE IF NOT EXISTS cierre_seq START WITH 100;
 
 -- 1. TABLA: PROVEEDORES
 -- Entidad: Proveedor
@@ -214,4 +215,19 @@ CREATE TABLE IF NOT EXISTS pagos (
     valor NUMERIC(12, 2) NOT NULL,
     CONSTRAINT fk_pago_factura FOREIGN KEY (factura_id)
         REFERENCES facturas (id)
+);
+
+-- 14. TABLA: CIERRES_MENSUALES (CU-06-HU-02)
+-- Entidad: CierreMensual. Un cierre por mes (UNIQUE en anio, mes).
+-- resultado = total_ventas - total_pagos (puede ser negativo si los pagos superan las ventas).
+CREATE TABLE IF NOT EXISTS cierres_mensuales (
+    id BIGINT PRIMARY KEY,
+    anio INTEGER NOT NULL,
+    mes INTEGER NOT NULL,
+    total_ventas NUMERIC(14, 2) NOT NULL,
+    total_pagos NUMERIC(14, 2) NOT NULL,
+    resultado NUMERIC(14, 2) NOT NULL,
+    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT ck_cierre_mes CHECK (mes BETWEEN 1 AND 12),
+    CONSTRAINT uq_cierre_anio_mes UNIQUE (anio, mes)
 );
