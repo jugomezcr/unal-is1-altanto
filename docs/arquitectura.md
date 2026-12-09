@@ -73,6 +73,7 @@ src/main/java/co/edu/unal/sweng1/altanto/
 │   │   ├── ConciliacionController   CU-01: /conciliacion/...
 │   │   ├── InventarioAlertasController  CU-02: /inventario/alertas
 │   │   ├── ProduccionController     CU-03: /produccion/tandas
+│   │   ├── RecepcionPedidoController    CU-04-HU-01: /recepcion-pedidos/pendientes
 │   │   ├── CompraEmergenciaController   CU-04-HU-02: /recepcion-pedidos/emergencia
 │   │   ├── FacturaController        CU-05: registro y consulta de facturas
 │   │   ├── PagoController           CU-05: registro de pagos
@@ -89,14 +90,17 @@ src/main/java/co/edu/unal/sweng1/altanto/
 │   │   ├── ConciliacionService      CU-01-HU-01 y HU-02
 │   │   ├── AlertaInsumosService     CU-02-HU-01
 │   │   ├── TandaProduccionService   CU-03-HU-01 y HU-02
+│   │   ├── RecepcionPedidoService   CU-04-HU-01
 │   │   ├── CompraEmergenciaService  CU-04-HU-02
 │   │   ├── FacturaService           CU-05: registro de facturas
 │   │   ├── PagoService              CU-05: registro de pagos
 │   │   ├── HistorialFacturasService CU-05: consulta del historial
+│   │   ├── CierreMensualService     CU-06: calcular y confirmar el cierre del mes
 │   │   └── FuenteInsumos            interfaz: "de dónde salen los insumos"
 │   ├── calculo/                     Cálculos puros: sin Spring, sin base de datos
 │   │   ├── CalculadoraAlerta        nivel, déficit y cobertura de un insumo
-│   │   └── CalculadoraSobrecosto    diferencia en pesos y % de una compra de emergencia
+│   │   ├── CalculadoraSobrecosto    diferencia en pesos y % de una compra de emergencia
+│   │   └── CalculadoraDiasFaltantes días del mes sin conciliación (CU-06)
 │   ├── dto/                         records: datos que viajan entre capas
 │   │   ├── Sobrecosto               calculadora → pantalla (CU-04-HU-02)
 │   │   ├── ConteoArticulo           formulario → servicio (CU-01)
@@ -104,7 +108,8 @@ src/main/java/co/edu/unal/sweng1/altanto/
 │   │   ├── DatosInsumo              consulta → calculadora (CU-02)
 │   │   ├── InsumoPanel, NivelAlerta calculadora → pantalla (CU-02)
 │   │   ├── DatosPago                datos de un pago (CU-05)
-│   │   └── FacturaConPagos          factura con sus pagos (CU-05)
+│   │   ├── FacturaConPagos          factura con sus pagos (CU-05)
+│   │   └── ResumenCierre            ventas, pagos, resultado y días sin conciliar (CU-06)
 │   └── excepcion/                   Errores de negocio con nombre propio
 │       ├── ReglaDeNegocioException  la base de todas
 │       ├── ConciliacionDuplicadaException
@@ -112,7 +117,8 @@ src/main/java/co/edu/unal/sweng1/altanto/
 │       ├── InsumoInsuficienteException  CU-03: un insumo no alcanza
 │       ├── CompraEmergenciaNoEncontradaException  CU-04-HU-02
 │       ├── FacturaDuplicadaException       CU-05
-│       └── FacturaNoEncontradaException    CU-05
+│       ├── FacturaNoEncontradaException    CU-05
+│       └── CierreDuplicadoException        CU-06: el mes ya está cerrado
 │
 └── persistencia/                    CAPA 3: la base de datos
     ├── entidad/                     @Entity: una clase = una tabla de schema.sql
@@ -120,14 +126,16 @@ src/main/java/co/edu/unal/sweng1/altanto/
     │   ├── ConciliacionDiaria, DetalleConciliacion, EstadoConciliacion (CU-01)
     │   ├── TandaProduccion, DetalleTandaInsumo (CU-03)
     │   ├── CompraEmergencia (CU-04-HU-02)
-    │   └── Factura, Pago (CU-05)
+    │   ├── Factura, Pago (CU-05)
+    │   └── CierreMensual (CU-06)
     └── repositorio/                 Interfaces de consultas (Spring las implementa)
         ├── InsumoRepository         tabla articulos
         ├── ConciliacionRepository, DetalleConciliacionRepository
         ├── InsumoConfigRepository
         ├── TandaProduccionRepository, DetalleTandaInsumoRepository  (CU-03)
         ├── CompraEmergenciaRepository  (CU-04-HU-02)
-        ├── FacturaRepository, PagoRepository  (CU-05)
+        ├── FacturaRepository, PagoRepository  (CU-05; PagoRepository también suma pagos del mes para CU-06)
+        ├── CierreMensualRepository  (CU-06)
         └── FuenteInsumosPersistencia   implementación real de FuenteInsumos
 
 src/main/resources/
