@@ -12,7 +12,7 @@ import java.util.List;
  * @param mes           mes calculado
  * @param totalVentas   suma de las ventas diarias (reporte Z) del mes
  * @param totalPagos    suma de los pagos a proveedores del mes
- * @param diasSinConciliar días del mes sin conciliación (aviso para el Administrador)
+ * @param diasSinConciliar días del mes sin conciliación confirmada (aviso para el Administrador)
  */
 public record ResumenCierre(YearMonth mes, BigDecimal totalVentas, BigDecimal totalPagos,
                             List<LocalDate> diasSinConciliar) {
