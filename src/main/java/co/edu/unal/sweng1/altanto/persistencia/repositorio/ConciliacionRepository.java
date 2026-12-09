@@ -31,18 +31,19 @@ public interface ConciliacionRepository extends JpaRepository<ConciliacionDiaria
     List<ConciliacionDiaria> findAllByOrderByFechaConciliacionDesc();
 
     /**
-     * Suma de las ventas del reporte Z entre dos fechas (ambas incluidas); 0 si no hay.
+     * Suma de las ventas del reporte Z de las conciliaciones CONFIRMADAS entre dos fechas
+     * (ambas incluidas); 0 si no hay. Un borrador aún no es una venta firme, no suma.
      * {@code @Query} escribe la consulta a mano en JPQL: es como SQL, pero sobre la
      * ENTIDAD y sus atributos (no sobre la tabla y sus columnas). {@code COALESCE} cambia
      * el {@code NULL} que da {@code SUM} sin filas por 0. {@code @Param} enlaza cada
      * {@code :nombre} de la consulta con el argumento del método.
      */
     @Query("SELECT COALESCE(SUM(c.totalVentaReporteZ), 0) FROM ConciliacionDiaria c "
-            + "WHERE c.fechaConciliacion BETWEEN :desde AND :hasta")
+            + "WHERE c.estado = co.edu.unal.sweng1.altanto.persistencia.entidad.EstadoConciliacion.CONFIRMADA AND c.fechaConciliacion BETWEEN :desde AND :hasta")
     BigDecimal sumarVentasEntre(@Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta);
 
-    /** Las fechas que tienen conciliación entre dos fechas (ambas incluidas). */
+    /** Las fechas con conciliación CONFIRMADA entre dos fechas (ambas incluidas). */
     @Query("SELECT c.fechaConciliacion FROM ConciliacionDiaria c "
-            + "WHERE c.fechaConciliacion BETWEEN :desde AND :hasta")
+            + "WHERE c.estado = co.edu.unal.sweng1.altanto.persistencia.entidad.EstadoConciliacion.CONFIRMADA AND c.fechaConciliacion BETWEEN :desde AND :hasta")
     List<LocalDate> listarFechasEntre(@Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta);
 }
