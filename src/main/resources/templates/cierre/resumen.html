@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Resumen del cierre')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main>
+    <h1>Cierre de <span th:text="${mesFormateado}">2026-noviembre</span></h1>
+
+    <div class="stats">
+        <div class="stat">
+            <p>Ventas</p>
+            <p><strong>$<span th:text="${resumen.totalVentas}">1250000.00</span></strong></p>
+        </div>
+        <div class="stat">
+            <p>Pagos</p>
+            <p><strong>$<span th:text="${resumen.totalPagos}">830000.00</span></strong></p>
+        </div>
+        <div class="stat">
+            <p>Resultado</p>
+            <p><strong>$<span th:text="${resumen.resultado()}">420000.00</span></strong></p>
+        </div>
+    </div>
+
+    <section class="nota" th:if="${resumen.tieneDiasSinConciliar()}">
+        <p><strong>Días sin conciliar: <span th:text="${#lists.size(resumen.diasSinConciliar)}">2</span></strong></p>
+        <ul>
+            <li th:each="dia : ${resumen.diasSinConciliar}" th:text="${dia}">2026-11-01</li>
+        </ul>
+    </section>
+
+    <div class="acciones">
+        <form th:action="@{/cierre/confirmar}" th:object="${form}" method="post">
+            <input type="hidden" th:field="*{anio}">
+            <input type="hidden" th:field="*{mes}">
+            <button type="submit">Confirmar cierre</button>
+        </form>
+        <a th:href="@{/cierre}">Cancelar</a>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

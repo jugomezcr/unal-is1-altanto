@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Calcular cierre del mes')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main>
+    <h1>Calcular cierre del mes</h1>
+    <p class="nota">Elija un mes terminado para consultar ventas, pagos y días sin conciliar.</p>
+    <p class="error" th:if="${error}" th:text="${error}">Error</p>
+
+    <form th:action="@{/cierre/calcular}" th:object="${form}" method="post">
+        <p>
+            <label for="anio">Año</label>
+            <input id="anio" type="number" min="1900" max="2100" step="1" th:field="*{anio}">
+            <small class="error" th:if="${#fields.hasErrors('anio')}" th:errors="*{anio}"></small>
+        </p>
+        <p>
+            <label for="mes">Mes</label>
+            <select id="mes" th:field="*{mes}">
+                <option value="">— Elija el mes —</option>
+                <option th:each="opcion : ${meses}" th:value="${opcion.numero}"
+                        th:text="${opcion.nombre}">noviembre</option>
+            </select>
+            <small class="error" th:if="${#fields.hasErrors('mes')}" th:errors="*{mes}"></small>
+        </p>
+        <div class="acciones">
+            <button type="submit">Calcular</button>
+        </div>
+    </form>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
