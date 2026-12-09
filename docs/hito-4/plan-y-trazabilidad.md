@@ -33,7 +33,7 @@ los sprints:
 | CU-01 Conciliar el día | Juan Pablo Gómez (`jugomezcr`) | #1, #2, #3 |
 | CU-02 Generar el pedido ante una alerta | Pedro Correa (`pedroerjes`) | #4, #5, #6 |
 | CU-03 Registrar una tanda de producción | Brayan Nikolás Gallo (`NikkoWebDev`) | #7, #8, #9 |
-| CU-04 a CU-06 | Por asignar | #10 a #18 |
+| CU-04 a CU-06 | Repartidos por historia desde el Sprint 2; CU-06 por capas según [`INGESOFT_PLANFINAL.pdf`](../hito-5/INGESOFT_PLANFINAL.pdf) | #10 a #18 |
 
 Las historias de los Sprint 2 y 3 siguen en *To Do*.
 
