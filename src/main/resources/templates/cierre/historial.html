@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Historial de cierres')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<main>
+    <h1>Historial de cierres</h1>
+    <p class="ok" th:if="${mensaje}" th:text="${mensaje}">Mensaje</p>
+    <p class="nota" th:if="${#lists.isEmpty(cierres)}">Todavía no hay cierres mensuales registrados.</p>
+
+    <table th:unless="${#lists.isEmpty(cierres)}">
+        <thead>
+        <tr>
+            <th>Mes</th>
+            <th>Ventas ($)</th>
+            <th>Pagos ($)</th>
+            <th>Resultado ($)</th>
+            <th>Fecha de registro</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${cierres}">
+            <td th:text="${T(co.edu.unal.sweng1.altanto.presentacion.FormatoMes).formatear(c.anio, c.mes)}">2026-noviembre</td>
+            <td>$<span th:text="${c.totalVentas}">1250000.00</span></td>
+            <td>$<span th:text="${c.totalPagos}">830000.00</span></td>
+            <td>$<span th:text="${c.resultado}">420000.00</span></td>
+            <td><time th:datetime="${c.fechaRegistro}" th:text="${c.fechaRegistro}">2026-12-01T10:30</time></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="acciones">
+        <a th:href="@{/cierre}">Calcular otro cierre</a>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
