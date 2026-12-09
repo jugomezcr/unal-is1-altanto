@@ -57,4 +57,23 @@ class PagoRepositoryTest {
                 .extracting(pago -> pago.getValor().toPlainString())
                 .containsExactly("10000.00", "30000.00", "5000.00");
     }
+
+    @Test
+    void sumaPagosDentroDelRangoYDevuelveCeroSiNoHay() {
+        Proveedor harinera = proveedorRepository.findById(1L).orElseThrow();
+        Factura factura = facturaRepository.save(new Factura(
+                harinera, "CIERRE-P1", LocalDate.of(2025, 3, 30), new BigDecimal("900000.00")));
+
+        pagoRepository.save(new Pago(factura, LocalDate.of(2025, 3, 31), new BigDecimal("50000.00")));
+        pagoRepository.save(new Pago(factura, LocalDate.of(2025, 4, 1), new BigDecimal("110000.25")));
+        pagoRepository.save(new Pago(factura, LocalDate.of(2025, 4, 30), new BigDecimal("89999.75")));
+        pagoRepository.save(new Pago(factura, LocalDate.of(2025, 5, 1), new BigDecimal("40000.00")));
+
+        assertThat(pagoRepository.sumarPagosEntre(
+                LocalDate.of(2025, 4, 1), LocalDate.of(2025, 4, 30)))
+                .isEqualByComparingTo("200000.00");
+        assertThat(pagoRepository.sumarPagosEntre(
+                LocalDate.of(2024, 1, 1), LocalDate.of(2024, 1, 31)))
+                .isEqualByComparingTo("0");
+    }
 }
